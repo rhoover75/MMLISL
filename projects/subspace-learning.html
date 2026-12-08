@@ -179,24 +179,28 @@
   </div>
 </footer>
 
+<script src="../assets/data/boat-s1-48.js"></script>
 <script>
 /* Live PCA vs t-SVD (DCT-based t-product) reconstruction of held-out views of a real S1 image ring (Blender renders). */
-const SPRITE = '../assets/img/projects/boat-s1-48.png', N = 48, NV = 128;
-const spriteImg = new Image();
-spriteImg.onload = () => runRecon(spriteImg);
-spriteImg.src = SPRITE;
-function runRecon(spr) {
+const N = 48, NV = 128;
+// Raw 8-bit pixels (128 views x 48 x 48), gzipped + base64 in boat-s1-48.js. Decoded as bytes, not read
+// back from a canvas, because some browsers' fingerprinting protection alters canvas pixel readback.
+(async () => {
+  try {
+    const bin = Uint8Array.from(atob(window.BOAT_S1_48), c => c.charCodeAt(0));
+    const raw = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    if (raw.length !== NV * N * N) throw new Error('unexpected data size ' + raw.length);
+    runRecon(raw);
+  } catch (e) { console.warn('Reconstruction demo could not load its data:', e); const f = document.getElementById('recon'); if (f) f.closest('.figure-card').style.display = 'none'; }
+})();
+function runRecon(raw) {
   const NTR = NV / 2, NTE = NV / 2;
   const cv = document.getElementById('recon'), ctx = cv.getContext('2d');
   const INK = '#1b2320', SOFT = '#5b6960', FAINT = '#8b968f', LINE = '#dbe0da', TEAL = '#1f6f6b', OCHRE = '#a67c2e';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- unpack the 16 x 8 sprite of 128 views (2.8125 deg apart) ----------
-  const sc = document.createElement('canvas'); sc.width = spr.width; sc.height = spr.height;
-  const sg = sc.getContext('2d', { willReadFrequently: true }); sg.drawImage(spr, 0, 0);
-  const all = sg.getImageData(0, 0, spr.width, spr.height).data;
-  const view = i => { const img = new Float64Array(N * N), ox = (i % 16) * N, oy = Math.floor(i / 16) * N;
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) img[r * N + c] = all[((oy + r) * spr.width + ox + c) * 4] / 255; return img; };
+  // ---------- 128 views, 2.8125 deg apart ----------
+  const view = i => { const img = new Float64Array(N * N), o = i * N * N; for (let j = 0; j < N * N; j++) img[j] = raw[o + j] / 255; return img; };
   const train = Array.from({ length: NTR }, (_, i) => view(2 * i));      // even views: training (5.625 deg apart)
   const test = Array.from({ length: NTE }, (_, i) => view(2 * i + 1));   // odd views: held out, halfway between
   const mean = new Float64Array(N * N); train.forEach(x => x.forEach((v, i) => mean[i] += v / NTR));
