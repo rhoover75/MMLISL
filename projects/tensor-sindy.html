@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data-Driven Discovery of Governing Equations for Multidimensional Engineering Systems — Randy C. Hoover</title>
+<meta name="description" content="NSF CMMI-DCSD project: tensor SINDy (t-SINDy) for discovering nonlinear governing equations from high-dimensional spatiotemporal data, using the wavelet-based L-product to split one large tensor problem into many small, parallel SINDy problems. Applied to wildfire smoke and solar PV generation.">
+<link rel="icon" href="../assets/img/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=6">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/mmlis-logo.png" alt="MMLIS Lab" class="brand-mark"> <small>Randy&nbsp;C.&nbsp;Hoover</small></a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../research.html" class="active">Research</a></li>
+        <li><a href="../people.html">People</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding: 36px 0 52px;">
+  <svg class="hero-lines" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 5 Q220 -2 460 4 T980 1 T1260 6" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 10.5 Q230 5 470 10 T990 6.5 T1260 11" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+    <path d="M-40 16 Q240 10 480 15 T1000 12 T1260 17" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 21.5 Q250 15 490 21 T1010 17 T1260 22" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+  </svg>
+  <div class="wrap" style="grid-template-columns: 1fr; grid-template-areas: none;">
+    <div>
+      <a class="crumb" href="../research.html">All research</a><br>
+      <span class="hero-eyebrow">Research project · <span style="white-space:nowrap">National Science Foundation</span></span>
+      <h1 style="max-width: 38ch;">Data-Driven Discovery of Governing Equations for Multidimensional Engineering Systems</h1>
+      <p class="role" style="max-width: 64ch;">Modern sensors produce data with many dimensions at once: space, wavelength, measurement type, time. We are building a tensor version of sparse identification of nonlinear dynamics (t-SINDy) that keeps that structure intact, comes with guarantees on how much data is enough, and runs fast enough for real engineering systems.</p>
+      <div class="sponsor-strip">
+        <div><span class="tagline">Funded by</span><strong>National Science Foundation · <a href="https://www.nsf.gov/awardsearch/show-award?AWD_ID=2617275" target="_blank" rel="noopener">Award #2617275</a></strong><br>CMMI · Dynamics, Control and Systems Diagnostics (DCSD) · Oct 2026 – Sep 2029</div>
+        <div><span class="tagline">Team</span><strong>PI: Randy C. Hoover</strong><br>Co-PIs: Paul B. May (statistics &amp; scientific computing) · Long Zhao (power systems)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ===== Problem ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Why it's hard</span>
+        <h2>Flattening the data breaks the physics</h2>
+        <p class="lede">SINDy discovers governing equations directly from measurements by finding the few terms, out of a large library of candidates, that actually drive a system. It was built for vectors. Feed it spatiotemporal data and you first have to flatten everything into one long list of numbers.</p>
+      </div>
+      <div class="stat-row" style="margin-top: 0;">
+        <div class="stat"><b>125,000</b><span class="label">state variables from a 50 × 50 × 50 tensor</span><p>Flattening even a modest data cube produces an enormous system to identify.</p></div>
+        <div class="stat"><b>~10¹⁵</b><span class="label">operations for the flattened problem</span><p>Cubic scaling makes direct identification intractable, so people downsample or give up on interpretable models.</p></div>
+        <div class="stat"><b>O(n)</b><span class="label">cost along the transform mode with wavelets</span><p>Our tensor approach keeps the structure and splits the work into small independent pieces.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Animation ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">How it works</span>
+        <h2>From wildfire smoke to equations</h2>
+        <p>Follow one example end to end: smoke drifting over a solar array, measured as a tensor, transformed with wavelets, split into many small SINDy problems, and reassembled into a nonlinear tensor model.</p>
+      </div>
+
+      <div class="figure-card">
+        <div class="controls" role="group" aria-label="Animation stages">
+          <button class="chip" data-stage="0" aria-pressed="true">1 · Measure</button>
+          <button class="chip" data-stage="1" aria-pressed="false">2 · Build the tensor</button>
+          <button class="chip" data-stage="2" aria-pressed="false">3 · DWT → n₃ SINDy problems</button>
+          <button class="chip" data-stage="3" aria-pressed="false">4 · Tensor model</button>
+          <button class="chip ghost" id="splay" aria-label="Pause animation">Pause</button>
+        </div>
+        <canvas id="tsindy" aria-label="Animation: wildfire smoke drifts over a solar array; spectral measurements form a tensor; a wavelet transform splits it into independent SINDy problems that are solved in parallel and reassembled into a tensor model"></canvas>
+        <p class="stage-text" id="stageText" aria-live="polite"></p>
+        <p class="fig-caption">Conceptual illustration. Smoke, spectra and the Haar wavelet transform are computed live in your browser; the sparse-regression pruning is illustrative. The project's real measurements come from a 3&nbsp;kW grid-tied array, spectrometer and weather station at South Dakota Mines.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Key idea ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The key idea</span>
+        <h2>Multiply tensors one slice at a time</h2>
+        <p>Instead of the Kronecker-style products behind Tucker and CP decompositions, we contract tensors with the <strong>L-product</strong>, built on an invertible linear transform. It keeps the algebra of matrices: tensor SVDs, eigendecompositions, inverses and a meaningful notion of rank.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Transform</h3><p>Apply a discrete wavelet transform along the third mode (the "tubes") of each tensor.</p></li>
+        <li><h3>Solve slice by slice</h3><p>In the transform domain each frontal slice is an ordinary matrix, so one tensor problem becomes n₃ independent matrix problems, ideal for GPUs.</p></li>
+        <li><h3>Transform back</h3><p>The inverse transform reassembles the slices into a tensor answer, with structure preserved throughout.</p></li>
+      </ol>
+      <div class="compare" style="margin-top: 22px;">
+        <div class="then">
+          <h3>Tensor-domain libraries</h3>
+          <p style="font-size:0.94rem; margin:0;">Build candidate terms like X, X•X and sin(X) directly on the tensor. Keeps the full geometry in one unified problem; needed when dynamics are strongly coupled across space.</p>
+        </div>
+        <div class="now">
+          <h3>Transform-domain libraries</h3>
+          <p style="font-size:0.94rem; margin:0;">Transform first, then build a library on each slice. Decouples into n₃ standard SINDy problems that reuse existing sparse-regression tools and run in parallel.</p>
+        </div>
+      </div>
+      <p style="margin-top: 18px;">Part of the research is working out exactly when the two approaches give the same answer, and which transform (wavelets, Fourier or a hybrid) suits which kind of signal.</p>
+    </div>
+  </section>
+
+  <!-- ===== Identifiability (t-RIP) ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">When can we trust the model?</span>
+        <h2>A restricted isometry property for tensors</h2>
+        <p>Classical SINDy inherits its guarantees from compressed sensing: if the library satisfies a <strong>restricted isometry property</strong> (RIP), sparse regression provably recovers the true coefficients, even with noise. Nothing like that exists yet for tensor-structured dynamics, so practitioners can't answer a basic question: <em>how much data must I collect to identify my system reliably?</em> Building that theory is a central aim of the project.</p>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h3 style="font-size:1.05rem;">The tensor RIP (t-RIP)</h3>
+          <p>We ask that the library operator nearly preserve the size of every sparse, low-rank coefficient tensor:</p>
+          <div class="math-block">(1 − δ)&thinsp;‖Ξ‖<sub>F</sub><sup>2</sup> &nbsp;≤&nbsp; ‖Θ(𝒳) • Ξ‖<sub>F</sub><sup>2</sup> &nbsp;≤&nbsp; (1 + δ)&thinsp;‖Ξ‖<sub>F</sub><sup>2</sup></div>
+          <p style="font-size:0.92rem;">for all coefficient tensors Ξ with sparsity <em>s</em> and tubal rank <em>r</em>. If it holds, the goal is to show that Ξ can be recovered uniquely from</p>
+          <div class="math-block">m &nbsp;≥&nbsp; α · s · r · log(p / s)</div>
+          <p style="font-size:0.92rem;">spatiotemporal observations, where <em>p</em> is the library size and α depends on problem size and noise. That bound becomes a sample-complexity calculator for experimental design, and a companion result bounds how noise in the data turns into error in the identified model.</p>
+        </div>
+        <div>
+          <h3 style="font-size:1.05rem;">Why wavelets, not Fourier</h3>
+          <p>The L-product splits a tensor problem into independent slices, so the natural route is to prove t-RIP <em>slice by slice</em>: the tensor satisfies t-RIP exactly when every transformed slice satisfies an ordinary matrix RIP.</p>
+          <div class="compare" style="grid-template-columns: 1fr; gap: 12px;">
+            <div class="then"><h3 style="font-size:0.98rem; margin-bottom:4px;">Fourier (DFT)</h3><p style="font-size:0.9rem; margin:0;">One direction follows quickly from Parseval's theorem. The other breaks down: a sparse coefficient tube spreads across <em>every</em> frequency, so sparsity is lost slice by slice and coherence gets in the way.</p></div>
+            <div class="now"><h3 style="font-size:0.98rem; margin-bottom:4px;">Wavelets (DWT)</h3><p style="font-size:0.9rem; margin:0;">Wavelets are localized, so a sparse tube stays sparse after the transform. Each slice keeps only about α·s nonzeros, matrix RIP applies to each one, and the slices combine into a tensor-level guarantee, at O(n) cost.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="figure-card" style="margin-top: 26px;">
+        <div class="controls" role="group" aria-label="Choose a sparse coefficient tube">
+          <span style="font-size:0.86rem; font-weight:600; color: var(--ink); margin-right: 4px;">A sparse coefficient tube:</span>
+          <button class="chip" data-tube="spike" aria-pressed="true">one spike</button>
+          <button class="chip" data-tube="pair" aria-pressed="false">two-spike cluster</button>
+          <button class="chip" data-tube="bump" aria-pressed="false">localized bump</button>
+        </div>
+        <div class="tube-rows" id="tubeRows"></div>
+        <p class="fig-caption">Live computation on a length-16 tube: an orthonormal Haar DWT versus a unit-normalized DFT (magnitudes shown). Bars count as nonzero above 10⁻⁹. The wavelet transform keeps a localized signal compact (a single spike touches one coefficient per level, which is where the factor α in α·s comes from); the Fourier transform smears it across nearly every coefficient, which is the coherence problem the proof has to get around.</p>
+      </div>
+
+      <h3 style="font-size:1.05rem; margin-top: 30px;">The proof sketch we're pursuing</h3>
+      <ol class="steps">
+        <li><h3>Assume t-RIP</h3><p>Suppose the tensor library satisfies t-RIP with constant δ under the DWT-based L-product.</p></li>
+        <li><h3>Sparsity survives the transform</h3><p>For a coefficient tensor with at most <em>s</em> nonzeros, wavelet sparsity preservation keeps every transformed slice about α·s-sparse.</p></li>
+        <li><h3>Apply matrix RIP, then combine</h3><p>Classical matrix RIP applies to each slice; averaging the slice constants δ<sub>k</sub> gives the tensor-level δ and the recovery guarantee.</p></li>
+      </ol>
+      <p class="caveat" style="margin-top: 18px;">These are the project's working hypotheses and proof strategy; the formal theorems, a sample-complexity calculator and tools to check whether collected data satisfy t-RIP are planned deliverables.</p>
+    </div>
+  </section>
+
+  <!-- ===== Objectives ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The plan</span>
+        <h2>Three objectives over three years</h2>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Objective 1 · Theory</span><h3>Provable tensor SINDy</h3><p>Tensor sparse regression; a tensor restricted isometry property that answers "how much data must I collect?"; Bayesian spike-and-slab uncertainty quantification; and links to tensor Koopman operator theory.</p></div>
+        <div class="pillar"><span class="tagline">Objective 2 · Software</span><h3>t-SINDy.py</h3><p>An open-source, GPU-accelerated Python package (MIT license) with tensor LASSO, sequentially thresholded least squares, parallel MCMC, automatic library builders and tutorials.</p></div>
+        <div class="pillar"><span class="tagline">Objective 3 · Validation</span><h3>Benchmarks to the grid</h3><p>Synthetic systems with known answers, classic benchmarks (Lorenz, Kuramoto–Sivashinsky, cylinder wake), then real wildfire-smoke and solar data.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Application ===== -->
+  <section class="section">
+    <div class="wrap two-col">
+      <div>
+        <div class="section-head" style="margin-bottom: 18px;">
+          <span class="kicker">Application</span>
+          <h2>Wildfire smoke and solar power</h2>
+        </div>
+        <p>Unlike a passing cloud, wildfire smoke can sit over a region for days or weeks. It absorbs and scatters sunlight unevenly across wavelengths, and its effect grows when the sun is low and light travels a longer path through the plume. That makes smoke's impact on solar generation nonlinear, spatial and spectral: a natural fit for tensor models.</p>
+        <p>Co-PI Long Zhao has developed an Absorption Radiation Index for quantifying smoke's effect from the solar spectrum. This project goes further: identifying the governing dynamics directly, keeping the full spectral structure, comparing PV cell technologies (m-Si, a-Si, CdTe and CIGS), and forecasting smoke impacts so grid operators can line up reserves in time.</p>
+      </div>
+      <div>
+        <div class="pillar" style="margin-bottom: 14px;"><span class="tagline">The data</span>
+          <ul style="margin: 6px 0 0; padding-left: 1.1em; color: var(--ink-soft); font-size: 0.93rem;">
+            <li>3&nbsp;kW grid-tied PV system on the South Dakota Mines campus, 5-minute resolution</li>
+            <li>Full solar spectrum, 380–780&nbsp;nm, measured at the panel plane</li>
+            <li>Temperature, wind and smoke indicators</li>
+            <li>Several wildfire events from the 2020–2022 fire seasons</li>
+          </ul>
+        </div>
+        <p class="caveat">The curated smoke and solar measurements will be released publicly as a benchmark dataset alongside t-SINDy.py.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Broader impacts ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Beyond the lab</span>
+        <h2>Training, outreach and open tools</h2>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Students</span><h3>Two Ph.D. students, plus undergraduates</h3><p>Interdisciplinary training across mathematics, machine learning, Bayesian methods and dynamic systems, with undergraduates contributing to t-SINDy.py each year.</p></div>
+        <div class="pillar"><span class="tagline">Classrooms</span><h3>Course modules &amp; teacher workshops</h3><p>Jupyter notebooks with real wildfire and solar data for university courses and for rural South Dakota K–12 teacher-leader workshops.</p></div>
+        <div class="pillar"><span class="tagline">Community</span><h3>STEAM Café &amp; Tribal partnerships</h3><p>Public talks in Rapid City, and recruiting Native American undergraduate researchers through partnerships with Oglala Lakota College and Sinte Gleska University.</p></div>
+      </div>
+      <p class="caveat" style="margin-top: 22px;">This project began in October 2026. Papers, software releases and results will be posted here as they appear.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Dr. Randy C. Hoover · Department of Electrical Engineering &amp; Computer Science · South Dakota Mines</div>
+    <div><a href="mailto:Randy.Hoover@sdsmt.edu">Randy.Hoover@sdsmt.edu</a></div>
+  </div>
+</footer>
+
+<script>
+/* Smoke → tensor → DWT → n3 SINDy problems → tensor model.
+   Smoke field, spectra and Haar DWT are computed each frame; STLS pruning is illustrative. */
+{
+  const cv = document.getElementById('tsindy');
+  const ctx = cv.getContext('2d');
+  const stageText = document.getElementById('stageText');
+  const TEXT = [
+    '<strong>Measure.</strong> Wildfire smoke drifts across a solar array. At every panel a spectrometer records how much light arrives at each wavelength. Smoke removes more blue light than red, so the spectrum changes shape as well as dimming.',
+    '<strong>Build the tensor.</strong> Each snapshot is a third-order tensor: panel rows × panel columns × wavelength. Stacking snapshots in time gives a tensor time series X(t). Nothing is flattened, so spatial and spectral structure survive.',
+    '<strong>Transform and split.</strong> A discrete wavelet transform along the wavelength (tube) mode turns the tensor into n₃ frontal slices. Under the L-product those slices are independent, so one large tensor problem becomes n₃ ordinary SINDy problems, each pruned to a few active terms by sparse regression, all in parallel.',
+    '<strong>Reassemble the model.</strong> The inverse wavelet transform stitches the sparse coefficient slices back into one coefficient tensor Ξ, giving a nonlinear tensor dynamical model Ẋ = Θ(X) • Ξ whose few active terms can be read and interpreted.'
+  ];
+  const DUR = [6, 5.5, 10, 8], START = [0, 6, 11.5, 21.5], LOOP = 29.5 + 1.5;
+  const NR = 4, NC = 6, NK = 8, NP = 6;
+  const LAM = Array.from({ length: NK }, (_, k) => 405 + 50 * k);
+  const TERMS = ['1', 'x', 'x²', 'x³', 'sin x', 'cos x'];
+  const INK = '#1b2320', SOFT = '#5b6960', FAINT = '#8b968f', LINE = '#dbe0da', TEAL = '#1f6f6b', OCHRE = '#a67c2e', PAPER = '#f6f7f5';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- data ----------
+  const E0 = l => 0.18 + 0.82 * Math.exp(-(((l - 530) / 230) ** 2));
+  const atten = (l, tau) => Math.exp(-tau * 0.85 * Math.pow(l / 550, -1.4));
+  function smokeBlobs(ts) {
+    const out = [];
+    const OFF = [0, 0.17, 0.41, 0.58, 0.79];
+    for (let b = 0; b < OFF.length; b++) {
+      const ph = (ts * 0.045 + OFF[b]) % 1, puff = 0.35 + 0.65 * Math.max(0, Math.sin(ts * 0.11 + b * 1.7));
+      out.push({ u: -0.45 + 2.0 * ph, v: 0.5 + 0.38 * Math.sin(b * 2.3), a: 1.1 * puff * Math.sqrt(Math.sin(Math.PI * ph)), s: 0.13 + 0.1 * ph });
+    }
+    return out;
+  }
+  const tauAt = (blobs, u, v) => blobs.reduce((acc, b) => acc + b.a * Math.exp(-(((u - b.u) / b.s) ** 2) - ((v - b.v) ** 2) / 0.3), 0);
+  function tensorAt(ts) {
+    const blobs = smokeBlobs(ts), X = [], tau = [];
+    for (let r = 0; r < NR; r++) { X.push([]); tau.push([]);
+      for (let c = 0; c < NC; c++) {
+        const t = tauAt(blobs, (c + 0.5) / NC, (r + 0.5) / NR); tau[r].push(t);
+        X[r].push(LAM.map(l => E0(l) * atten(l, t)));
+      } }
+    return { X, tau, blobs };
+  }
+  const S2 = Math.SQRT1_2;
+  function haar(x) { // length 8 -> [a3, d3, d2, d2, d1 x4]
+    const a1 = [], d1 = []; for (let i = 0; i < 4; i++) { a1.push((x[2 * i] + x[2 * i + 1]) * S2); d1.push((x[2 * i] - x[2 * i + 1]) * S2); }
+    const a2 = [], d2 = []; for (let i = 0; i < 2; i++) { a2.push((a1[2 * i] + a1[2 * i + 1]) * S2); d2.push((a1[2 * i] - a1[2 * i + 1]) * S2); }
+    return [(a2[0] + a2[1]) * S2, (a2[0] - a2[1]) * S2, ...d2, ...d1];
+  }
+  function ihaar(y) {
+    const a2 = [(y[0] + y[1]) * S2, (y[0] - y[1]) * S2];
+    const a1 = []; for (let i = 0; i < 2; i++) { a1.push((a2[i] + y[2 + i]) * S2, (a2[i] - y[2 + i]) * S2); }
+    const x = []; for (let i = 0; i < 4; i++) { x.push((a1[i] + y[4 + i]) * S2, (a1[i] - y[4 + i]) * S2); }
+    return x;
+  }
+  const SLICE_LAB = ['A₃', 'D₃', 'D₂', 'D₂', 'D₁', 'D₁', 'D₁', 'D₁'];
+  // illustrative coefficient slices: true sparse pattern + dense noise
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const XI_TRUE = [], XI_NOISE = [];
+  for (let k = 0; k < NK; k++) { XI_TRUE.push([]); XI_NOISE.push([]);
+    for (let p = 0; p < NP; p++) { XI_TRUE[k].push([]); XI_NOISE[k].push([]); for (let j = 0; j < NC; j++) { XI_TRUE[k][p].push(0); XI_NOISE[k][p].push((rnd() - 0.5) * 0.55); } }
+    for (let j = 0; j < NC; j++) {
+      const p1 = 1 + Math.floor(rnd() * 3); XI_TRUE[k][p1][j] = (rnd() < 0.5 ? -1 : 1) * (0.55 + 0.45 * rnd());
+      if (rnd() < 0.55) { const p2 = Math.min(NP - 1, p1 + 2 + Math.floor(rnd() * 2)); XI_TRUE[k][p2][j] = (rnd() < 0.5 ? -1 : 1) * (0.35 + 0.4 * rnd()); }
+    } }
+  function xiAt(k, it) { // it in [0,5]: STLS iteration (continuous)
+    const lam = Math.min(it, 5) * 0.075, g = Math.min(1, it / 5), out = [];
+    for (let p = 0; p < NP; p++) { out.push([]); for (let j = 0; j < NC; j++) {
+      const v = XI_TRUE[k][p][j] + XI_NOISE[k][p][j] * (1 - g);
+      out[p].push(XI_TRUE[k][p][j] === 0 && Math.abs(XI_NOISE[k][p][j]) * (1 - g) < lam ? 0 : v);
+    } }
+    return out;
+  }
+
+  // ---------- colour ----------
+  const STOPS = [[0, [246, 247, 245]], [0.25, [203, 225, 221]], [0.6, [62, 140, 134]], [1, [16, 52, 50]]];
+  function ramp(u) { u = Math.max(0, Math.min(1, u));
+    for (let i = 1; i < STOPS.length; i++) if (u <= STOPS[i][0]) { const [a, A] = STOPS[i - 1], [b, B] = STOPS[i], f = (u - a) / (b - a); return A.map((v, n) => v + f * (B[n] - v)); }
+    return STOPS[STOPS.length - 1][1]; }
+  const OCH = [166, 124, 46];
+  function divg(v) { // -1..1
+    if (v >= 0) return ramp(Math.min(1, v) * 0.95);
+    const f = Math.min(1, -v); return [246 + f * (OCH[0] - 246), 247 + f * (OCH[1] - 247), 245 + f * (OCH[2] - 245)];
+  }
+  const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+  const mix = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+
+  // ---------- layout ----------
+  let W = 0, s = 1, L, mobile = false;
+  function layout() {
+    mobile = W < 700;
+    L = mobile
+      ? { LW: 420, LH: 790, scene: { x: 0, y: 0, w: 420, h: 220 }, spec: { x: 0, y: 234, w: 200, h: 118 }, pv: { x: 220, y: 234, w: 200, h: 118 }, diag: { x: 0, y: 370, w: 420, h: 420 } }
+      : { LW: 1000, LH: 560, scene: { x: 0, y: 0, w: 380, h: 300 }, spec: { x: 0, y: 316, w: 380, h: 112 }, pv: { x: 0, y: 444, w: 380, h: 112 }, diag: { x: 410, y: 0, w: 590, h: 560 } };
+  }
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = cv.clientWidth; layout(); s = W / L.LW;
+    cv.style.height = (L.LH * s) + 'px';
+    cv.width = Math.round(W * dpr); cv.height = Math.round(L.LH * s * dpr);
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0);
+    draw();
+  }
+  const font = (px, w = 500) => `${w} ${mobile ? px * 1.1 : px}px "Public Sans", sans-serif`;
+  const serif = (px, it = true) => `${it ? 'italic ' : ''}500 ${px}px "Newsreader", Georgia, serif`;
+  function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function label(t, x, y, opt = {}) { ctx.font = opt.font || font(12); ctx.fillStyle = opt.color || SOFT; ctx.textAlign = opt.align || 'left'; ctx.textBaseline = opt.base || 'middle'; ctx.fillText(t, x, y); }
+  // tiny math typesetter: tokens {t, hat, dot, sup, sub, up(right) }
+  function mathLine(tokens, cx, y, size, color = INK, align = 'center') {
+    const fBase = serif(size), fSmall = serif(size * 0.62);
+    let w = 0; const parts = tokens.map(tk => { ctx.font = tk.up ? `500 ${size}px "Newsreader", Georgia, serif` : fBase; const tw = ctx.measureText(tk.t).width;
+      ctx.font = fSmall; const sw = Math.max(tk.sup ? ctx.measureText(tk.sup).width : 0, tk.sub ? ctx.measureText(tk.sub).width : 0); const o = { tk, tw, sw }; w += tw + (sw ? sw + size * 0.06 : 0); return o; });
+    let x = align === 'center' ? cx - w / 2 : align === 'right' ? cx - w : cx;
+    ctx.fillStyle = color; ctx.strokeStyle = color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    const base = y + size * 0.33;
+    for (const { tk, tw, sw } of parts) {
+      ctx.font = tk.up ? `500 ${size}px "Newsreader", Georgia, serif` : fBase; ctx.fillText(tk.t, x, base);
+      const mx = x + tw * 0.58, top = base - size * 0.74;
+      if (tk.hat) { ctx.lineWidth = Math.max(1, size * 0.07); ctx.beginPath(); ctx.moveTo(mx - size * 0.2, top - size * 0.04); ctx.lineTo(mx, top - size * 0.2); ctx.lineTo(mx + size * 0.2, top - size * 0.04); ctx.stroke(); }
+      if (tk.dot) { const dy = tk.hat ? top - size * 0.36 : top - size * 0.1; ctx.beginPath(); ctx.arc(mx, dy, Math.max(1.1, size * 0.07), 0, 7); ctx.fill(); }
+      x += tw;
+      if (sw) { ctx.font = fSmall; if (tk.sup) ctx.fillText(tk.sup, x + size * 0.04, base - size * 0.5); if (tk.sub) ctx.fillText(tk.sub, x + size * 0.02, base + size * 0.22); x += sw + size * 0.06; }
+    }
+    ctx.textBaseline = 'middle';
+  }
+  function arrow(x1, y1, x2, y2, col = FAINT, w = 1.4) {
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const a = Math.atan2(y2 - y1, x2 - x1); ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 7 * Math.cos(a - 0.45), y2 - 7 * Math.sin(a - 0.45)); ctx.lineTo(x2 - 7 * Math.cos(a + 0.45), y2 - 7 * Math.sin(a + 0.45)); ctx.fill();
+  }
+
+  // ---------- scene ----------
+  let pvHist = [], lastSample = -1;
+  const PROBE = { r: 1, c: 3 };
+  function arrayGeom(R) { return { x0: R.x + R.w * 0.2, y0: R.y + R.h * 0.64, pw: R.w * 0.095, ph: R.h * 0.058, gap: R.h * 0.018 }; }
+  function drawScene(R, D, active) {
+    ctx.save(); rrect(R.x, R.y, R.w, R.h, 10); ctx.clip();
+    const sky = ctx.createLinearGradient(0, R.y, 0, R.y + R.h * 0.62);
+    sky.addColorStop(0, '#d9e7ea'); sky.addColorStop(1, '#f4efe4'); ctx.fillStyle = sky; ctx.fillRect(R.x, R.y, R.w, R.h);
+    // sun
+    const sx = R.x + R.w * 0.84, sy = R.y + R.h * 0.16, sr = R.w * 0.055;
+    const halo = ctx.createRadialGradient(sx, sy, sr * 0.5, sx, sy, sr * 3); halo.addColorStop(0, 'rgba(242,193,78,0.45)'); halo.addColorStop(1, 'rgba(242,193,78,0)');
+    ctx.fillStyle = halo; ctx.fillRect(sx - sr * 3, sy - sr * 3, sr * 6, sr * 6);
+    ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.fill();
+    // hills + fire
+    ctx.fillStyle = '#d7d2bf'; ctx.beginPath(); ctx.moveTo(R.x, R.y + R.h * 0.6);
+    ctx.quadraticCurveTo(R.x + R.w * 0.12, R.y + R.h * 0.5, R.x + R.w * 0.28, R.y + R.h * 0.58); ctx.quadraticCurveTo(R.x + R.w * 0.5, R.y + R.h * 0.53, R.x + R.w * 0.7, R.y + R.h * 0.6);
+    ctx.lineTo(R.x + R.w, R.y + R.h * 0.62); ctx.lineTo(R.x + R.w, R.y + R.h); ctx.lineTo(R.x, R.y + R.h); ctx.fill();
+    const fx = R.x + R.w * 0.07, fy = R.y + R.h * 0.55;
+    for (let i = 0; i < 3; i++) { const fl = 0.6 + 0.4 * Math.sin(D.ts * 9 + i * 2); ctx.fillStyle = i ? 'rgba(232,120,40,0.85)' : 'rgba(250,190,60,0.9)';
+      ctx.beginPath(); ctx.moveTo(fx - 7 + i * 6, fy + 3); ctx.quadraticCurveTo(fx - 4 + i * 6, fy - 12 * fl, fx - 1 + i * 6, fy + 3); ctx.fill(); }
+    // ground
+    ctx.fillStyle = '#e7e2d2'; ctx.fillRect(R.x, R.y + R.h * 0.6, R.w, R.h * 0.4);
+    // smoke (blobs mapped above the array)
+    const G = arrayGeom(R), aW = NC * G.pw + NR * R.w * 0.02;
+    for (const b of D.blobs) {
+      const X = G.x0 + b.u * aW, Y = R.y + R.h * (0.22 + 0.16 * b.v), rr = b.s * aW * 0.75;
+      const g = ctx.createRadialGradient(X, Y, 0, X, Y, rr); g.addColorStop(0, `rgba(118,104,92,${0.42 * b.a})`); g.addColorStop(1, 'rgba(118,104,92,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, rr, 0, 7); ctx.fill();
+    }
+    // rays
+    ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(214,160,40,0.45)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(sx - sr, sy + sr * 0.4); ctx.lineTo(G.x0 + G.pw * (1 + i * 2.2), G.y0); ctx.stroke(); }
+    ctx.setLineDash([]);
+    // panels
+    for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) {
+      const ir = D.X[r][c].reduce((a, v) => a + v, 0) / D.X[r][c].length / 0.62;
+      const x = G.x0 + c * G.pw + r * R.w * 0.02, y = G.y0 + r * (G.ph + G.gap), sk = G.pw * 0.18;
+      const base = mix([33, 52, 72], [126, 170, 200], Math.max(0, Math.min(1, ir * 0.85)));
+      ctx.fillStyle = rgb(base); ctx.beginPath(); ctx.moveTo(x + sk, y); ctx.lineTo(x + G.pw - 2 + sk, y); ctx.lineTo(x + G.pw - 2, y + G.ph); ctx.lineTo(x, y + G.ph); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.6; ctx.stroke();
+      if (r === PROBE.r && c === PROBE.c) { ctx.strokeStyle = OCHRE; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+    ctx.restore();
+    if (active) { ctx.strokeStyle = TEAL; ctx.lineWidth = 2; rrect(R.x + 1, R.y + 1, R.w - 2, R.h - 2, 10); ctx.stroke(); }
+    else { ctx.strokeStyle = LINE; ctx.lineWidth = 1; rrect(R.x + 0.5, R.y + 0.5, R.w - 1, R.h - 1, 10); ctx.stroke(); }
+    label('wildfire', fx + 4, fy + 14, { font: font(11, 600), color: '#9a5a22' });
+    label('smoke plume', R.x + R.w * 0.36, R.y + R.h * 0.1, { font: font(11, 600), color: '#6f625a' });
+    label('PV array · spectrometers', G.x0, R.y + R.h * 0.95, { font: font(11, 600), color: INK });
+  }
+  function drawSpectrum(R, D) {
+    const pad = { l: 30, r: 8, t: 20, b: 20 }, x0 = R.x + pad.l, x1 = R.x + R.w - pad.r, y0 = R.y + pad.t, y1 = R.y + R.h - pad.b;
+    const X = l => x0 + (l - 380) / 400 * (x1 - x0), Y = v => y1 - v * (y1 - y0);
+    label('Spectrum at the outlined panel', R.x, R.y + 7, { font: font(11.5, 600), color: INK });
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+    const tau = D.tau[PROBE.r][PROBE.c];
+    // bins
+    LAM.forEach((l, k) => { const v = E0(l) * atten(l, tau); ctx.fillStyle = 'rgba(31,111,107,0.16)'; ctx.fillRect(X(l - 22), Y(v), X(l + 22) - X(l - 22), y1 - Y(v)); });
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = FAINT; ctx.beginPath();
+    for (let l = 380; l <= 780; l += 5) { const p = [X(l), Y(E0(l))]; l === 380 ? ctx.moveTo(...p) : ctx.lineTo(...p); } ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = TEAL; ctx.lineWidth = 2; ctx.beginPath();
+    for (let l = 380; l <= 780; l += 5) { const p = [X(l), Y(E0(l) * atten(l, tau))]; l === 380 ? ctx.moveTo(...p) : ctx.lineTo(...p); } ctx.stroke();
+    [400, 550, 700].forEach(l => label(String(l), X(l), y1 + 10, { font: font(10), color: FAINT, align: 'center' }));
+    label('nm', x1, y1 + 10, { font: font(10), color: FAINT, align: 'right' });
+    label('clear sky', X(690), Y(E0(690)) - 9, { font: font(10), color: FAINT, align: 'center' });
+  }
+  function drawPV(R) {
+    const pad = { l: 30, r: 8, t: 20, b: 14 }, x0 = R.x + pad.l, x1 = R.x + R.w - pad.r, y0 = R.y + pad.t, y1 = R.y + R.h - pad.b;
+    label(mobile ? 'Array output (rel. clear sky)' : 'Array output (relative to clear sky)', R.x, R.y + 7, { font: font(11.5, 600), color: INK });
+    const Y = v => y1 - (v - 0.3) / 0.75 * (y1 - y0);
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1; [0.5, 1].forEach(v => { ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke(); label(v.toFixed(1), x0 - 5, Y(v), { font: font(10), color: FAINT, align: 'right' }); });
+    if (pvHist.length > 1) { ctx.strokeStyle = OCHRE; ctx.lineWidth = 2; ctx.beginPath();
+      pvHist.forEach((v, i) => { const p = [x0 + i / 199 * (x1 - x0), Y(v)]; i ? ctx.lineTo(...p) : ctx.moveTo(...p); }); ctx.stroke(); }
+    label('time →', x1, y1 + 7, { font: font(10), color: FAINT, align: 'right' });
+  }
+
+  // ---------- diagram ----------
+  function slice(x, y, cs, vals, colorFn, alpha = 1, rows = NR, cols = NC) {
+    ctx.globalAlpha = alpha;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { ctx.fillStyle = rgb(colorFn(vals[r][c])); ctx.fillRect(x + c * cs, y + r * cs, cs - 0.6, cs - 0.6); }
+    ctx.strokeStyle = 'rgba(27,35,32,0.35)'; ctx.lineWidth = 0.8; ctx.strokeRect(x - 0.5, y - 0.5, cols * cs, rows * cs);
+    ctx.globalAlpha = 1;
+  }
+  const sliceVals = (X, k) => X.map(row => row.map(t => t[k]));
+  function drawDiagram(R, D, st, tt) {
+    const cs = mobile ? 15 : 17, ox = cs * 0.95, oy = cs * 0.7;
+    const cubeW = NC * cs + (NK - 1) * ox, cubeH = NR * cs + (NK - 1) * oy;
+    const cx = R.x + R.w / 2 - cubeW / 2 + (mobile ? -28 : 20), cy = R.y + (mobile ? 90 : 150) + (NK - 1) * oy;
+    const cubePos = k => [cx + k * ox, cy - k * oy];
+    // transformed values per slice (normalised per slice for display)
+    const hat = D.X.map(row => row.map(tube => haar(tube)));
+    const hatMax = Array.from({ length: NK }, (_, k) => Math.max(1e-6, ...hat.flat().map(t => Math.abs(t[k]))));
+    const raw = v => ramp(v / 0.95);
+
+    if (st <= 1) {
+      // stage 0: slices appear one by one; stage 1: full cube + time stack
+      const shown = st === 0 ? Math.min(NK, Math.floor(tt / (DUR[0] * 0.8) * (NK + 1))) : NK;
+      if (st === 1) { // ghost snapshots
+        const back = Math.min(3, 1 + Math.floor(tt * 0.8));
+        for (let g = back; g >= 1; g--) { const gx = -g * (mobile ? 34 : 44), gy = -g * (mobile ? 10 : 14);
+          for (let k = NK - 1; k >= 0; k--) { const [x, y] = cubePos(k); slice(x + gx, y + gy, cs, sliceVals(D.X, k), raw, 0.10 + 0.05 * (3 - g)); } }
+        mathLine([{ t: 'X(t', sub: '1' }, { t: ')   …   X(t', sub: 'm' }, { t: ')' }], Math.max(R.x + 4, cx - 3 * (mobile ? 34 : 44)), cy - (NK - 1) * oy - 3 * (mobile ? 10 : 14) - 14, 15, SOFT, 'left');
+      }
+      for (let k = NK - 1; k >= 0; k--) { if (k >= shown) continue; const [x, y] = cubePos(k); slice(x, y, cs, sliceVals(D.X, k), raw); }
+      // particles streaming in during stage 0
+      if (st === 0) {
+        const G = arrayGeom(L.scene), sx0 = G.x0 + NC * G.pw * 0.6, sy0 = G.y0 + NR * (G.ph + G.gap) * 0.5;
+        for (let i = 0; i < 14; i++) { const f = (D.ts * 0.6 + i / 14) % 1, ex = cx + cubeW * 0.4, ey = cy + NR * cs * 0.4;
+          const mx = (sx0 + ex) / 2, my = Math.min(sy0, ey) - 70;
+          const px = (1 - f) * (1 - f) * sx0 + 2 * (1 - f) * f * mx + f * f * ex, py = (1 - f) * (1 - f) * sy0 + 2 * (1 - f) * f * my + f * f * ey;
+          ctx.fillStyle = `rgba(31,111,107,${0.25 + 0.55 * Math.sin(Math.PI * f)})`; ctx.beginPath(); ctx.arc(px, py, 2.4, 0, 7); ctx.fill(); }
+      }
+      // axis labels
+      if (st === 1 || shown === NK) {
+        label('n₂ panel columns', cx + NC * cs / 2, cy + NR * cs + 14, { font: font(11.5), align: 'center' });
+        ctx.save(); ctx.translate(cx - 14, cy + NR * cs / 2); ctx.rotate(-Math.PI / 2); label('n₁ rows', 0, 0, { font: font(11.5), align: 'center' }); ctx.restore();
+        const [ex, ey] = cubePos(NK - 1);
+        arrow(cx + NC * cs + 6, cy + NR * cs - 4, ex + NC * cs + 6, ey + NR * cs - 4, OCHRE, 1.4);
+        label('n₃ wavelength', ex + NC * cs + 12, ey + NR * cs + 2, { font: font(11.5, 600), color: OCHRE });
+        mathLine([{ t: 'X(t) ∈ ' }, { t: 'ℝ', up: 1, sup: '4×6×8' }], cx + cubeW / 2, cy + NR * cs + (mobile ? 40 : 46), mobile ? 19 : 21);
+        label('one snapshot: rows × columns × wavelength bins', cx + cubeW / 2, cy + NR * cs + (mobile ? 64 : 72), { font: font(11.5), align: 'center' });
+      }
+      return;
+    }
+
+    // row layout for stages 2–3
+    const c2 = mobile ? 7.4 : 8.6, sw = NC * c2, gapS = (R.w - 30 - NK * sw) / (NK - 1);
+    const rowY = R.y + (mobile ? 46 : 58), rowX = k => R.x + 26 + k * (sw + gapS);
+    const gridY = rowY + NR * c2 + (mobile ? 78 : 92);
+
+    if (st === 2) {
+      const e = ease(tt / 2.4), ec = ease((tt - 0.8) / 1.8);
+      for (let k = NK - 1; k >= 0; k--) {
+        const [x0, y0] = cubePos(k), x = x0 + (rowX(k) - x0) * e, y = y0 + (rowY - y0) * e, c = cs + (c2 - cs) * e;
+        const vals = sliceVals(D.X, k).map((row, r) => row.map((v, cc) => ({ v, h: hat[r][cc][k] / hatMax[k] })));
+        slice(x, y, c, vals, o => mix(raw(o.v), divg(o.h), ec));
+      }
+      if (tt > 1.6) { const a = ease((tt - 1.6) / 0.8); ctx.globalAlpha = a;
+        label('DWT along wavelength (L-transform) →  n₃ = 8 frontal slices', R.x + R.w / 2, R.y + 18, { font: font(12.5, 600), color: INK, align: 'center' });
+        for (let k = 0; k < NK; k++) { mathLine([{ t: 'X', hat: 1, sup: `(${k + 1})` }], rowX(k) + sw / 2, rowY + NR * c2 + 13, 13);
+          label(SLICE_LAB[k], rowX(k) + sw / 2, rowY + NR * c2 + 27, { font: font(10), color: FAINT, align: 'center' }); }
+        ctx.globalAlpha = 1; }
+      if (tt > 2.8) { const a = ease((tt - 2.8) / 0.8), it = Math.max(0, (tt - 4.2) / 5.0 * 5);
+        ctx.globalAlpha = a;
+        for (let k = 0; k < NK; k++) arrow(rowX(k) + sw / 2, rowY + NR * c2 + 36, rowX(k) + sw / 2, gridY - 8, FAINT, 1.1);
+        { const ly = gridY - (mobile ? 30 : 34); ctx.font = font(12, 600); const lw = ctx.measureText('SINDy on each slice, all in parallel').width + 16; ctx.fillStyle = '#fff'; ctx.fillRect(R.x + R.w / 2 - lw / 2, ly - 10, lw, 20);
+          label('SINDy on each slice, all in parallel', R.x + R.w / 2, ly, { font: font(12, 600), color: TEAL, align: 'center' }); }
+        for (let k = 0; k < NK; k++) slice(rowX(k), gridY, c2, xiAt(k, it), v => divg(v), 1, NP, NC);
+        for (let p = 0; p < NP; p++) label(TERMS[p], rowX(0) - 5, gridY + p * c2 + c2 / 2, { font: font(mobile ? 8.5 : 9.5), color: SOFT, align: 'right' });
+        for (let k = 0; k < NK; k++) mathLine([{ t: 'Ξ', hat: 1, sup: `(${k + 1})` }], rowX(k) + sw / 2, gridY + NP * c2 + 14, 13);
+        mathLine([{ t: 'X', hat: 1, dot: 1, sup: '(k)' }, { t: ' = Θ(' }, { t: 'X', hat: 1, sup: '(k)' }, { t: ') ' }, { t: 'Ξ', hat: 1, sup: '(k)' }, { t: ',   k = 1, …, n', sub: '3' }], R.x + R.w / 2, gridY + NP * c2 + (mobile ? 46 : 52), mobile ? 17 : 19);
+        const itn = Math.min(5, Math.floor(it));
+        label(it < 0.05 ? 'least-squares fit: every term active' : `sparse regression · thresholding pass ${itn} of 5`, R.x + R.w / 2, gridY + NP * c2 + (mobile ? 70 : 78), { font: font(11.5), align: 'center' });
+        ctx.globalAlpha = 1; }
+      return;
+    }
+
+    // stage 3: coefficient slices stack into a cube, IDWT, equation
+    const e = ease(tt / 2.6), eI = ease((tt - 3.0) / 1.6);
+    for (let k = 0; k < NK; k++) slice(rowX(k), rowY, c2, sliceVals(D.X, k).map((row, r) => row.map((v, cc) => hat[r][cc][k] / hatMax[k])), divg, 0.25);
+    const xi = Array.from({ length: NK }, (_, k) => xiAt(k, 5));
+    // inverse transform along k for each (p,j)
+    const xiT = Array.from({ length: NK }, () => Array.from({ length: NP }, () => new Array(NC).fill(0)));
+    for (let p = 0; p < NP; p++) for (let j = 0; j < NC; j++) { const tube = ihaar(xi.map(sl => sl[p][j])); for (let k = 0; k < NK; k++) xiT[k][p][j] = tube[k]; }
+    const cs3 = mobile ? 12 : 13, ox3 = cs3 * 0.95, oy3 = cs3 * 0.7, cW = NC * cs3 + (NK - 1) * ox3;
+    const qx = R.x + R.w / 2 - cW / 2 + 10, qy = gridY - 10 + (NK - 1) * oy3 * 0.5;
+    for (let k = NK - 1; k >= 0; k--) {
+      const tx = qx + k * ox3, ty = qy - k * oy3 + 10, x = rowX(k) + (tx - rowX(k)) * e, y = gridY + (ty - gridY) * e, c = c2 + (cs3 - c2) * e;
+      const vals = xi[k].map((row, p) => row.map((v, j) => ({ a: v, b: xiT[k][p][j] })));
+      slice(x, y, c, vals, o => divg(o.a + (o.b - o.a) * eI), 1, NP, NC);
+    }
+    if (tt > 2.6) { const a = ease((tt - 2.6) / 0.8); ctx.globalAlpha = a;
+      label(eI < 0.5 ? 'stack Ξ̂ slices' : 'inverse DWT  →  coefficient tensor Ξ', R.x + R.w / 2, rowY + NR * c2 + (mobile ? 30 : 36), { font: font(12.5, 600), color: eI < 0.5 ? SOFT : TEAL, align: 'center' });
+      mathLine([{ t: 'Ξ ∈ ' }, { t: 'ℝ', up: 1, sup: 'p×n₂×n₃' }], qx + cW + 16, qy - (NK - 1) * oy3 * 0.4, mobile ? 16 : 18, INK, 'left');
+      ctx.globalAlpha = 1; }
+    if (tt > 4.4) { const a = ease((tt - 4.4) / 1.0), ey = qy + NP * cs3 + (mobile ? 60 : 66); ctx.globalAlpha = a;
+      mathLine([{ t: 'X', dot: 1 }, { t: '  =  Θ(X) • Ξ' }], R.x + R.w / 2, ey, mobile ? 30 : 34);
+      mathLine([{ t: '=  Ξ', sub: '1' }, { t: ' • X  +  Ξ', sub: '2' }, { t: ' • (X • X)  +  Ξ', sub: '3' }, { t: ' • sin(X)  + …' }], R.x + R.w / 2, ey + (mobile ? 36 : 42), mobile ? 17 : 20, SOFT);
+      label('a sparse, interpretable nonlinear tensor model', R.x + R.w / 2, ey + (mobile ? 64 : 74), { font: font(12, 600), color: TEAL, align: 'center' });
+      ctx.globalAlpha = 1; }
+  }
+
+  // ---------- loop ----------
+  let tl = 0, ts = 0, playing = !reduce, last = 0, curStage = -1;
+  function stageOf(t) { for (let i = 3; i >= 0; i--) if (t >= START[i]) return [i, Math.min(t - START[i], DUR[i])]; return [0, 0]; }
+  function draw() {
+    if (!W) return;
+    ctx.clearRect(0, 0, L.LW, L.LH);
+    const D = tensorAt(ts); D.ts = ts;
+    if (ts - lastSample > 0.12 || lastSample < 0) {
+      const mean = D.X.flat().reduce((a, t) => a + t.reduce((x, y) => x + y, 0), 0), clear = NR * NC * LAM.reduce((a, l) => a + E0(l), 0);
+      pvHist.push(mean / clear); if (pvHist.length > 200) pvHist.shift(); lastSample = ts;
+    }
+    const [st, tt] = stageOf(tl);
+    drawScene(L.scene, D, st === 0); drawSpectrum(L.spec, D); drawPV(L.pv); drawDiagram(L.diag, D, st, tt);
+    if (st !== curStage) { curStage = st; stageText.innerHTML = TEXT[st];
+      document.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.stage === st))); }
+  }
+  function frame(now) {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    ts += dt; if (playing) { tl += dt; if (tl > LOOP) tl = 0; }
+    draw(); requestAnimationFrame(frame);
+  }
+  // pre-fill output history so the trace isn't empty
+  for (let i = 0; i < 200; i++) { ts = i * 0.12; const D = tensorAt(ts); const mean = D.X.flat().reduce((a, t) => a + t.reduce((x, y) => x + y, 0), 0), clear = NR * NC * LAM.reduce((a, l) => a + E0(l), 0); pvHist.push(mean / clear); }
+  lastSample = ts;
+  const pb = document.getElementById('splay');
+  const setLabel = () => { pb.textContent = playing ? 'Pause' : 'Play'; pb.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation'); };
+  pb.addEventListener('click', () => { playing = !playing; setLabel(); });
+  document.querySelectorAll('[data-stage]').forEach(b => b.addEventListener('click', () => {
+    const k = +b.dataset.stage; tl = reduce || !playing ? START[k] + DUR[k] - 0.01 : START[k]; draw();
+  }));
+  if (reduce) tl = START[3] + DUR[3] - 0.01;
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting && playing) { playing = false; cv.dataset.auto = '1'; setLabel(); }
+    else if (en.isIntersecting && cv.dataset.auto) { delete cv.dataset.auto; playing = true; setLabel(); }
+  }), { threshold: 0.15 }).observe(cv);
+  window.addEventListener('resize', resize);
+  resize(); setLabel(); requestAnimationFrame(frame);
+}
+</script>
+
+<script>
+/* Sparsity under DWT vs DFT for a length-16 tube (live computation). */
+{
+  const N = 16, rows = document.getElementById('tubeRows');
+  const TUBES = {
+    spike: Array.from({ length: N }, (_, i) => i === 6 ? 1 : 0),
+    pair:  Array.from({ length: N }, (_, i) => i === 6 ? 1 : i === 7 ? 0.6 : 0),
+    bump:  Array.from({ length: N }, (_, i) => Math.abs(i - 9) <= 2 ? Math.cos((i - 9) * Math.PI / 6) : 0)
+  };
+  function haar(x) { let a = x.slice(), out = []; const S = Math.SQRT1_2;
+    while (a.length > 1) { const na = [], d = []; for (let i = 0; i < a.length; i += 2) { na.push((a[i] + a[i + 1]) * S); d.push((a[i] - a[i + 1]) * S); } out = d.concat(out); a = na; }
+    return a.concat(out); }
+  function dftMag(x) { return Array.from({ length: N }, (_, k) => { let re = 0, im = 0; for (let n = 0; n < N; n++) { const t = -2 * Math.PI * k * n / N; re += x[n] * Math.cos(t); im += x[n] * Math.sin(t); } return Math.hypot(re, im) / Math.sqrt(N); }); }
+  const nz = v => v.filter(x => Math.abs(x) > 1e-9).length;
+  function bars(v, signed) {
+    const W = 320, H = 64, bw = W / N, mx = Math.max(1e-9, ...v.map(Math.abs)), mid = signed ? H / 2 : H - 2;
+    let g = `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="#dbe0da"/>`;
+    v.forEach((x, i) => { const on = Math.abs(x) > 1e-9, h = Math.max(on ? 2 : 0, Math.abs(x) / mx * (signed ? H / 2 - 4 : H - 6));
+      const y = signed && x < 0 ? mid : mid - h;
+      g += on ? `<rect x="${i * bw + 2}" y="${y}" width="${bw - 4}" height="${h}" rx="1.5" fill="${x < 0 ? '#a67c2e' : '#1f6f6b'}"/>` : `<circle cx="${i * bw + bw / 2}" cy="${mid}" r="1.6" fill="#c3ccc4"/>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${g}</svg>`;
+  }
+  function render(key) {
+    const x = TUBES[key], h = haar(x), f = dftMag(x);
+    const R = [['Original tube', 'spatial domain', x, true], ['Wavelet (DWT)', 'stays compact', h, true], ['Fourier (DFT)', 'spreads out', f, false]];
+    rows.innerHTML = R.map(([t, sub, v, sg]) => `<div class="tube-row"><div class="tube-lab"><b>${t}</b><span>${sub}</span></div><div class="tube-bars">${bars(v, sg)}</div><div class="tube-count"><b>${nz(v)}</b> of ${N}<span>nonzero</span></div></div>`).join('');
+    document.querySelectorAll('[data-tube]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tube === key)));
+  }
+  document.querySelectorAll('[data-tube]').forEach(b => b.addEventListener('click', () => render(b.dataset.tube)));
+  render('spike');
+}
+</script>
+
+</body>
+</html>
