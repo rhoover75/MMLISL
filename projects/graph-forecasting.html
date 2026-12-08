@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Graph-Based Forecasting via Multilinear Time-Series Models — Randy C. Hoover</title>
-<meta name="description" content="MMLIS-L research funded by NSWC Dahlgren and NSF: transform-based tensor autoregression (L-TAR) forecasts images, video and dynamic graphs by splitting one tensor problem into many small, parallel autoregressions.">
+<title>Multilinear Time-Series Forecasting — Randy C. Hoover</title>
+<meta name="description" content="MMLIS-L research funded by NSWC Dahlgren and NSF: transform-based tensor autoregression (L-TAR) forecasts video, sensor grids and dynamic graphs by splitting one tensor problem into many small, parallel autoregressions, and led to the lab's TTF and TSGCN work.">
 <link rel="icon" href="../assets/img/favicon.ico?v=3" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=3">
@@ -41,8 +41,8 @@
     <div>
       <a class="crumb" href="../research.html">All research</a><br>
       <span class="hero-eyebrow">Research project · U.S. Navy &amp; National Science Foundation · Completed</span>
-      <h1 style="max-width: 30ch;">Graph-Based Forecasting via Multilinear Time-Series Models</h1>
-      <p class="role" style="max-width: 64ch;">How will a network look tomorrow? Which connections will strengthen, and when will communities split apart? This project extended classical autoregressive forecasting to observations that are images, video frames or entire graphs. The result, transform-based tensor autoregression (L‑TAR), was Jackson Cates's flagship dissertation contribution and the forecasting engine behind the lab's later tensor time-series work.</p>
+      <h1 style="max-width: 30ch;">Multilinear Time-Series Forecasting</h1>
+      <p class="role" style="max-width: 64ch;">What will the next frame of a video show? How will a network look tomorrow, and when will its communities split apart? This project extended classical autoregressive forecasting to observations that are themselves multi-way arrays: video frames, sensor grids, stock panels and entire graphs. The result, transform-based tensor autoregression (L‑TAR), was Jackson Cates's flagship dissertation contribution and the forecasting engine behind the lab's later tensor time-series work.</p>
       <div class="sponsor-strip">
         <div><span class="tagline">Funded by</span><strong>Naval Surface Warfare Center, Dahlgren Division</strong><br>through the Naval Engineering Education Consortium (N00174‑19‑1‑0014)</div>
         <div><span class="tagline">Also funded by</span><strong>National Science Foundation</strong><br>NRT #1828462 (2018–2024) · RI #2007367</div>
@@ -59,8 +59,8 @@
     <div class="wrap">
       <div class="section-head">
         <span class="kicker">The idea</span>
-        <h2>Forecast the whole graph, not a long vector</h2>
-        <p class="lede">The classical vector autoregression (VAR) predicts the next observation as a weighted sum of recent ones. Applied to a graph, it must first flatten the adjacency matrix into one long vector.</p>
+        <h2>Forecast the whole observation, not a long vector</h2>
+        <p class="lede">The classical vector autoregression (VAR) predicts the next observation as a weighted sum of recent ones. Applied to a video frame or a graph, it must first flatten the observation into one long vector.</p>
       </div>
       <div class="compare">
         <div class="then">
@@ -93,11 +93,26 @@
     </div>
   </section>
 
+  <!-- ===== Video ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Video</span>
+        <h2>Forecasting the next frames</h2>
+        <p>In the journal paper, each moving digit sits in its own color channel, so every frame is a 64 × 64 × 3 tensor and the sequence is a fourth-order time series. An L‑TAR model with just two lags, trained on 2,000 frames, forecasts the next five as whole color images.</p>
+      </div>
+      <div class="figure-card">
+        <img src="../assets/img/projects/ltar-colored-mnist.png" alt="Two rows of five frames of three overlapping colored digits. The top row shows frames from the sequence; the bottom row shows L-TAR's five-step forecast, which closely matches them." style="width: 100%; height: auto; display: block; border-radius: 6px;">
+        <p class="fig-caption">From Cates et al., Fig. 3. Top: frames from the colored MovingMNIST sequence. Bottom: L‑TAR(2)'s forecast of the next five frames, t = 2001–2005. Some faint background speckle appears as the horizon grows, but the digits' shapes, colors and motion carry through.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== Interactive ===== -->
   <section class="section">
     <div class="wrap">
       <div class="section-head">
-        <span class="kicker">Try it</span>
+        <span class="kicker">Try it: dynamic graphs</span>
         <h2>Forecasting a network that splits and merges</h2>
         <p>This follows the paper's artificial-graph benchmark: 20 nodes whose connection strengths pulse every 10 steps, while the network slowly separates into two communities of 10 and merges back every 150 steps. Both models train on 600 steps and then forecast the next 150 without seeing any more data.</p>
       </div>
@@ -147,6 +162,21 @@
     </div>
   </section>
 
+  <!-- ===== Handoff ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">What came next</span>
+        <h2>From forecasting networks to understanding them</h2>
+        <p class="lede">Forecasting a network's edges answers <em>how</em> it will change. The next question is <em>who</em> sits where in it.</p>
+      </div>
+      <div class="pillars two">
+        <div class="pillar"><span class="tagline">Networks</span><h3><a href="tsgcn.html">TSGCN</a></h3><p>Working with dynamic graphs led Jackson Cates to hierarchical graph representation learning: skip-graph convolutions stacked into a tensor, so one model sees a person's close circle, organization and wider movement at once. Published in <em>IEEE Transactions on Network Science and Engineering</em>.</p></div>
+        <div class="pillar"><span class="tagline">Gappy data</span><h3><a href="temporal-tensor-factorization.html">Temporal tensor factorization</a></h3><p>Real data have holes, and L‑TAR needs complete observations. TTF factors an incomplete tensor series into a low-rank latent series with no gaps, then forecasts that series with L‑TAR.</p></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== Connections ===== -->
   <section class="section">
     <div class="wrap">
@@ -157,8 +187,8 @@
       </div>
       <div class="pillars">
         <div class="pillar"><span class="tagline">Built on</span><h3><a href="subspace-learning.html">Multilinear subspace learning</a></h3><p>The transform-based t-product algebra developed under NSF #2007367.</p></div>
-        <div class="pillar"><span class="tagline">Led to</span><h3><a href="temporal-tensor-factorization.html">Temporal tensor factorization</a></h3><p>TTF runs L‑TAR on a low-rank latent series so it can forecast through missing data.</p></div>
-        <div class="pillar"><span class="tagline">Alongside</span><h3><a href="../research.html#p-tsgcn">TSGCN</a> &amp; anomaly detection</h3><p>Hierarchical graph representation learning, and detecting anomalies in tensor time series with 3DTPCA.</p></div>
+        <div class="pillar"><span class="tagline">Alongside</span><h3>Anomaly detection</h3><p>Flagging unusual observations in tensor time series with time-series analysis and 3DTPCA (ICMLA 2022).</p></div>
+        <div class="pillar"><span class="tagline">Context</span><h3><a href="../research.html#p-covnet">Covert networks</a></h3><p>The NSF NRT on understanding and thwarting the illicit economy, which helped fund this work.</p></div>
       </div>
     </div>
   </section>

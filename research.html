@@ -209,9 +209,9 @@
             </svg>
           </div>
           <div>
-            <h3>Graph‑Based Forecasting via Multilinear Time‑Series Models</h3>
+            <h3>Multilinear Time‑Series Forecasting</h3>
             <p class="card-meta" data-meta></p>
-            <p>This project aims to extend classical ARMA‑like time‑series models to a multilinear framework for forecasting <em>n</em>‑dimensional structured data — images, video, and dynamic graphs.</p>
+            <p>Extends classical autoregressive forecasting to observations that are themselves multi‑way arrays — video frames, sensor grids, stock panels and dynamic graphs. The transform‑based tensor autoregression (L‑TAR) splits one large tensor problem into many small, independent ones that train in parallel, and became the forecasting engine behind the lab's later tensor time‑series and network work.</p>
             <a class="project-link card-link" href="projects/graph-forecasting.html">More information on this project can be found here</a>
           </div>
         </article>
@@ -250,7 +250,7 @@
           </div>
         </article>
 
-        <article class="project-card" id="p-tsgcn" data-p="tsgcn">
+        <article class="project-card linked" id="p-tsgcn" data-p="tsgcn">
           <div class="project-icon" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="32" cy="10" r="4"/>
@@ -268,6 +268,7 @@
             <h3>TSGCN: A Framework for Hierarchical Graph Representation Learning</h3>
             <p class="card-meta" data-meta></p>
             <p>Social networks are rarely flat — members belong to nested communities such as partners, organizations, and ideologies at once. This project extends graph convolutional networks to capture that full hierarchy rather than just a node's immediate neighborhood, by allowing convolutions to skip across hierarchy levels and assembling the resulting multi‑scale embeddings into a tensor, improving node classification and link prediction on real‑world social networks.</p>
+            <a class="project-link card-link" href="projects/tsgcn.html">More information on this project can be found here</a>
           </div>
         </article>
 
@@ -320,12 +321,12 @@
     { id: 'armor',    short: 'AI-guided armor design',        tags: ['U.S. Army ERDC–CRREL', 'SD-ARMOR'], mapTags: ['Army CRREL', 'SD-ARMOR Pillar 1: Build'], sp: 'army',  status: 'active',    lane: 'armor', col: 0, row: 0, parents: [] },
     { id: 'adaptive', short: 'Adaptive surrogates',           tags: ['SD-ARMOR'], mapTags: ['SD-ARMOR Pillar 2: Protect'], sp: 'armor', status: 'active',    lane: 'armor', col: 2, row: 0, parents: [], shares: ['tsindy'] },
     { id: 'msl',      short: 'Multilinear subspace learning', tags: ['NSF #2007367'],              sp: 'nsf',   status: 'completed', lane: 'dyn',   col: 0, row: 0, parents: [] },
-    { id: 'ttf',      short: 'Temporal tensor factorization', tags: ['NSWC Dahlgren', 'NSF NRT', 'NSF #2007367'], mapTags: ['NSWC Dahlgren', 'NSF NRT'], sp: 'nswc',  status: 'completed', lane: 'dyn',   col: 1, row: 0, parents: ['msl'] },
-    { id: 'soil',     short: 'Soil moisture retrieval',       tags: ['NASA'],                      sp: 'nasa',  status: 'active',    lane: 'dyn',   col: 2, row: 0, parents: ['ttf'] },
+    { id: 'ttf',      short: 'Temporal tensor factorization', tags: ['NSWC Dahlgren', 'NSF NRT', 'NSF #2007367'], mapTags: ['NSWC Dahlgren', 'NSF NRT'], sp: 'nswc',  status: 'completed', lane: 'dyn',   col: 2, row: 0, parents: ['graph'] },
+    { id: 'soil',     short: 'Soil moisture retrieval',       tags: ['NASA'],                      sp: 'nasa',  status: 'active',    lane: 'dyn',   col: 3, row: 0, parents: ['ttf'] },
     { id: 'tsindy',   short: 'Tensor SINDy',                  tags: ['NSF CMMI #2617275'],         sp: 'nsf',   status: 'active',    lane: 'dyn',   col: 1, row: 1, parents: ['msl'] },
-    { id: 'graph',    short: 'Graph-based forecasting',       tags: ['NSWC Dahlgren', 'NSF NRT'],  sp: 'nswc',  status: 'completed', lane: 'dyn',   col: 1, row: 2, parents: ['msl'] },
+    { id: 'graph',    short: 'Multilinear forecasting (L-TAR)', tags: ['NSWC Dahlgren', 'NSF NRT', 'NSF #2007367'], mapTags: ['NSWC Dahlgren', 'NSF NRT'], sp: 'nswc',  status: 'completed', lane: 'dyn',   col: 1, row: 0, parents: ['msl'] },
     { id: 'covnet',   short: 'Covert networks',               tags: ['NSF NRT', 'NSF REU'],        sp: 'nsf',   status: 'active',    lane: 'net',   col: 0, row: 0, parents: [] },
-    { id: 'tsgcn',    short: 'TSGCN',                         tags: ['NSWC Dahlgren', 'NSF NRT'],  sp: 'nswc',  status: 'completed', lane: 'net',   col: 1, row: 0, parents: ['msl', 'covnet'] },
+    { id: 'tsgcn',    short: 'TSGCN',                         tags: ['NSWC Dahlgren', 'NSF NRT', 'NSF #2007367'], mapTags: ['NSWC Dahlgren', 'NSF NRT'], sp: 'nswc',  status: 'completed', lane: 'net',   col: 2, row: 0, parents: ['graph', 'covnet'] },
     { id: 'video',    short: 'Covert video analytics',        tags: ['NSF NRT'],                   sp: 'nsf',   status: 'completed', lane: 'net',   col: 1, row: 1, parents: ['covnet'] }
   ];
   const byId = Object.fromEntries(PROJECTS.map(p => [p.id, p]));

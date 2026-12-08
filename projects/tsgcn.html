@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TSGCN: A Framework for Hierarchical Graph Representation Learning — Randy C. Hoover</title>
+<meta name="description" content="MMLIS-L research funded by NSWC Dahlgren and NSF: TSGCN extends graph convolutional networks with skip-graphs and a tensor of multi-scale convolutions to capture the hierarchy of social networks.">
+<link rel="icon" href="../assets/img/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=9">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/mmlis-logo.png" alt="MMLIS Lab" class="brand-mark"> <small>Randy&nbsp;C.&nbsp;Hoover</small></a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../research.html" class="active">Research</a></li>
+        <li><a href="../people.html">People</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding: 36px 0 52px;">
+  <svg class="hero-lines" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 5 Q220 -2 460 4 T980 1 T1260 6" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 10.5 Q230 5 470 10 T990 6.5 T1260 11" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+    <path d="M-40 16 Q240 10 480 15 T1000 12 T1260 17" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 21.5 Q250 15 490 21 T1010 17 T1260 22" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+  </svg>
+  <div class="wrap" style="grid-template-columns: 1fr; grid-template-areas: none;">
+    <div>
+      <a class="crumb" href="../research.html">All research</a><br>
+      <span class="hero-eyebrow">Research project · U.S. Navy &amp; National Science Foundation · Completed</span>
+      <h1 style="max-width: 30ch;">TSGCN: A Framework for Hierarchical Graph Representation Learning</h1>
+      <p class="role" style="max-width: 64ch;">In a social network, a person belongs to several communities at once: a circle of close partners, an organization, a broad movement. Standard graph neural networks see only a node's immediate neighborhood. The Tensor-Skip Graph Convolutional Network (TSGCN) looks at every level of that hierarchy at once and keeps each level as its own slice of a tensor.</p>
+      <div class="sponsor-strip">
+        <div><span class="tagline">Funded by</span><strong>Naval Surface Warfare Center, Dahlgren Division</strong><br>through the Naval Engineering Education Consortium (N00174‑22‑1‑0029)</div>
+        <div><span class="tagline">Also funded by</span><strong>National Science Foundation</strong><br>NRT #1828462 (2018–2024) · RI #2007367</div>
+        <div><span class="tagline">Team</span><strong>Ph.D.: Jackson Cates (lead)</strong><br>Randy C. Hoover · Kyle Caudle (Mathematics) · Dave Marchette (NSWC Dahlgren)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ===== Idea ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The idea</span>
+        <h2>Skip ahead, and keep every level</h2>
+        <p class="lede">A graph convolution averages each node's features with its neighbors'. That captures the local picture well, but social networks are nested.</p>
+      </div>
+      <div class="compare">
+        <div class="then">
+          <h3>Stacking more layers</h3>
+          <p style="font-size:0.94rem; margin:0;">To see further than immediate neighbors, a standard GCN stacks layers. Each layer blurs the last, so local detail is diluted and the network ends up with a single representation of a node's surroundings.</p>
+        </div>
+        <div class="now">
+          <h3>Skipping, in parallel</h3>
+          <p style="font-size:0.94rem; margin:0;">TSGCN builds a family of <em>skip-graphs</em> that connect nodes exactly 1, 2, …, ℓ steps apart and convolves on each one separately. The results are stacked as frontal slices of a tensor: early slices describe the close circle, later slices the wider community.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== How ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">How it works</span>
+        <h2>Skip, convolve, learn in the transform domain</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Build skip-graphs</h3><p>Three skip operators were developed: matrix powers <em>A</em><sup>ℓ</sup> (weighted by the number of walks), their unweighted version, and a breadth-first search that links only nodes at a true shortest distance of ℓ. The BFS version is the default.</p></li>
+        <li><h3>Convolve and stack</h3><p>One graph convolution per skip-graph gives one frontal slice of the tensor 𝒴 ∈ ℝ<sup>n×f×ℓ</sup>. It is computed once and cached.</p></li>
+        <li><h3>Learn the embedding</h3><p>Node embeddings are 𝒵 = σ(𝒴 ∗<sub>L</sub> 𝒲), a tensor–tensor product trained in the transform domain so each iteration costs O(<em>n</em>). The embeddings then feed node classification or link prediction.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== Interactive ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Try it</span>
+        <h2>What each slice of the tensor sees</h2>
+        <p>A made-up network of 72 people: three broad communities, each made of three tight groups. Every person has noisy features that only weakly reflect their group and community. Pick a skip distance ℓ, then click any node to see which people its ℓ-th skip-graph connects it to. On the right, each slice of the convolution tensor is projected to 2-D. Color by group or by community and compare the slices.</p>
+      </div>
+      <div class="figure-card">
+        <div class="controls">
+          <button class="chip" data-l="1" aria-pressed="true">ℓ = 1</button>
+          <button class="chip" data-l="2" aria-pressed="false">ℓ = 2</button>
+          <button class="chip" data-l="3" aria-pressed="false">ℓ = 3</button>
+          <button class="chip" data-l="4" aria-pressed="false">ℓ = 4</button>
+          <span style="width: 12px;"></span>
+          <button class="chip" data-c="grp" aria-pressed="false">Color by group</button>
+          <button class="chip" data-c="ideo" aria-pressed="true">Color by community</button>
+        </div>
+        <canvas id="tscv" aria-label="A network of 72 nodes in nested groups and communities with the selected node's skip-graph neighbors highlighted, and 2-D projections of each slice of the convolution tensor"></canvas>
+        <div class="readouts">
+          <div><b id="tsN">–</b>skip-graph neighbors of the selected node</div>
+          <div><b id="tsG">–</b>how far apart the groups sit, in slice ℓ</div>
+          <div><b id="tsC">–</b>how far apart the communities sit, in slice ℓ</div>
+        </div>
+        <p class="fig-caption">Live computation in your browser. Skip-graphs use the breadth-first-search operator; each slice is the normalized graph convolution of the features on that skip-graph, 𝒴<sub>::ℓ</sub> = D̃<sup>−½</sup>(A<sub>ℓ</sub> + I)D̃<sup>−½</sup>X, projected to 2-D with PCA. "How far apart" is a Fisher ratio: the spread between group (or community) centers divided by the spread within them, with groups compared only to others in the same community. This shows the tensor TSGCN learns from, before any training; the paper's case study found the same pattern in trained embeddings of a real network.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Results</span>
+        <h2>Best on networks with real hierarchy</h2>
+        <p>Micro-F1 scores (higher is better) from <em>IEEE Transactions on Network Science and Engineering</em>, with 5-fold cross-validation. TSGCN shows its best skip operator for each dataset.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="cmp-table">
+          <thead><tr><th>Method</th><th colspan="4">Node classification</th><th colspan="4">Link prediction</th></tr>
+            <tr><th></th><th>CoAuthorCS</th><th>PubMed</th><th>PIRUS</th><th>Reddit</th><th>CoAuthorCS</th><th>PubMed</th><th>PIRUS</th><th>Reddit</th></tr></thead>
+          <tbody>
+            <tr><td><strong>TSGCN</strong></td><td>0.937</td><td><strong>0.885</strong></td><td><strong>0.704</strong></td><td><strong>0.861</strong></td><td>0.936</td><td><strong>0.929</strong></td><td><strong>0.962</strong></td><td><strong>0.961</strong></td></tr>
+            <tr><td>HGP-SL</td><td>0.949</td><td>0.865</td><td>0.690</td><td>0.859</td><td>0.942</td><td>0.903</td><td>0.942</td><td>0.948</td></tr>
+            <tr><td>DiffPool</td><td>0.934</td><td>0.841</td><td>0.682</td><td>0.858</td><td>0.939</td><td>0.870</td><td>0.914</td><td>0.932</td></tr>
+            <tr><td>GraphSAGE</td><td><strong>0.951</strong></td><td>0.858</td><td>0.673</td><td>0.834</td><td><strong>0.951</strong></td><td>0.857</td><td>0.928</td><td>0.937</td></tr>
+            <tr><td>GCN</td><td>0.929</td><td>0.849</td><td>0.676</td><td>0.850</td><td>0.929</td><td>0.831</td><td>0.922</td><td>0.941</td></tr>
+            <tr><td>SkipGNN</td><td>0.897</td><td>0.814</td><td>0.671</td><td>0.843</td><td>0.905</td><td>0.905</td><td>0.938</td><td>0.936</td></tr>
+            <tr><td>Walklets</td><td>0.837</td><td>0.786</td><td>0.549</td><td>0.655</td><td>0.941</td><td>0.871</td><td>0.913</td><td>0.921</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pillars two" style="margin-top: 22px;">
+        <div class="pillar"><span class="tagline">Where it falls short</span><h3>Flat networks</h3><p>On the CoAuthorCS co-authorship graph, changing ℓ barely changed performance, a sign the network has little hierarchy, and GraphSAGE and HGP-SL came out ahead. Skipping helps when there are levels to skip between.</p></div>
+        <div class="pillar"><span class="tagline">Case study</span><h3>Profiles of radicalization (PIRUS)</h3><p>On a research dataset of 3,203 individuals and their documented connections, the first slices of the learned embedding separated specific group affiliations, while the last slices separated broad ideological categories, one model capturing both levels.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Connections ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Connections</span>
+        <h2>Where it sits in the lab's work</h2>
+        <p>See the <a href="../research.html">research map</a> for how these projects connect.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Built on</span><h3><a href="subspace-learning.html">Multilinear subspace learning</a></h3><p>The transform-based tensor–tensor product that TSGCN trains with.</p></div>
+        <div class="pillar"><span class="tagline">Grew out of</span><h3><a href="graph-forecasting.html">Multilinear forecasting (L‑TAR)</a></h3><p>Forecasting how a network's connections change led to the next question: what each node's place in the hierarchy means.</p></div>
+        <div class="pillar"><span class="tagline">Grew from</span><h3><a href="../research.html#p-covnet">Covert networks</a></h3><p>The lab's NSF NRT work on understanding illicit and covert networks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Publications ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Publication</span>
+        <h2>Paper</h2>
+      </div>
+      <ul class="pub-list">
+        <li>J. Cates, R. C. Hoover, K. Caudle and D. Marchette, &ldquo;TSGCN: A Framework for Hierarchical Graph Representation Learning,&rdquo; <span class="venue">IEEE Transactions on Network Science and Engineering</span>, vol. 12, no. 2, pp. 727–737, March 2025.</li>
+      </ul>
+      <p style="margin-top: 14px; font-size: 0.92rem;">More on the <a href="../publications.html">Publications</a> page.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Dr. Randy C. Hoover · Department of Electrical Engineering &amp; Computer Science · South Dakota Mines</div>
+    <div><a href="mailto:Randy.Hoover@sdsmt.edu">Randy.Hoover@sdsmt.edu</a></div>
+  </div>
+</footer>
+
+<script>
+
+/* ---------- TSGCN skip-graph demo ---------- */
+{
+  const NI = 3, NG = 3, NPG = 8, F = 16, n = NI * NG * NPG, L = 4;
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+  const rnd = mulberry(2), ideo = [], grp = [];
+  for (let i = 0; i < NI; i++) for (let g = 0; g < NG; g++) for (let k = 0; k < NPG; k++) { ideo.push(i); grp.push(i * NG + g); }
+  const adj = [...Array(n)].map(() => new Set()), edges = [];
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const p = grp[a] === grp[b] ? 0.6 : ideo[a] === ideo[b] ? 0.06 : 0.002; if (rnd() < p) { adj[a].add(b); adj[b].add(a); edges.push([a, b]); } }
+  const iv = [...Array(NI)].map(() => Float64Array.from({ length: F }, () => gauss(rnd))), gv = [...Array(NI * NG)].map(() => Float64Array.from({ length: F }, () => gauss(rnd) * 0.9));
+  const X = [...Array(n)].map((_, a) => Float64Array.from({ length: F }, (_, f) => iv[ideo[a]][f] + gv[grp[a]][f] + 3 * gauss(rnd)));
+  // SKIP_b: breadth-first-search shortest distances
+  const dist = [...Array(n)].map((_, s) => { const d = new Int32Array(n).fill(-1); d[s] = 0; const q = [s]; while (q.length) { const v = q.shift(); for (const u of adj[v]) if (d[u] < 0) { d[u] = d[v] + 1; q.push(u); } } return d; });
+  const slices = [], proj = [], scores = [];
+  for (let l = 1; l <= L; l++) {
+    const deg = new Float64Array(n); for (let a = 0; a < n; a++) { deg[a] = 1; for (let b = 0; b < n; b++) if (dist[a][b] === l) deg[a]++; }
+    const Z = [...Array(n)].map((_, a) => { const o = new Float64Array(F); for (let b = 0; b < n; b++) { if (b !== a && dist[a][b] !== l) continue; const w = 1 / Math.sqrt(deg[a] * deg[b]); for (let f = 0; f < F; f++) o[f] += w * X[b][f]; } return o; });
+    slices.push(Z);
+    // PCA to 2-D (power iteration with deflation)
+    const mu = new Float64Array(F); Z.forEach(z => z.forEach((v, f) => mu[f] += v / n)); const C = [...Array(F)].map(() => new Float64Array(F));
+    Z.forEach(z => { for (let i = 0; i < F; i++) for (let j = 0; j < F; j++) C[i][j] += (z[i] - mu[i]) * (z[j] - mu[j]); });
+    const vecs = []; for (let c = 0; c < 2; c++) { let v = Float64Array.from({ length: F }, (_, i) => Math.sin(i + 1 + c)); for (let it = 0; it < 200; it++) { const w = new Float64Array(F); for (let i = 0; i < F; i++) for (let j = 0; j < F; j++) w[i] += C[i][j] * v[j]; for (const u of vecs) { const d = w.reduce((s, x, i) => s + x * u[i], 0); for (let i = 0; i < F; i++) w[i] -= d * u[i]; } const nr = Math.hypot(...w); v = w.map(x => x / nr); } vecs.push(v); }
+    const P = Z.map(z => vecs.map(u => z.reduce((s, x, i) => s + (x - mu[i]) * u[i], 0)));
+    for (let c = 0; c < 2; c++) { let s = 0; P.forEach((p, a) => { if (ideo[a] === 0) s += p[c]; }); if (s < 0) P.forEach(p => p[c] = -p[c]); } // stable orientation
+    proj.push(P);
+    // Fisher ratios
+    const fisher = (lab, K, sub) => { let sb = 0, sw = 0; const groupsBy = sub ? [...Array(NI).keys()] : [null];
+      for (const s of groupsBy) { const idx = [...Array(n).keys()].filter(a => s === null || ideo[a] === s), m = new Float64Array(F); idx.forEach(a => Z[a].forEach((v, f) => m[f] += v / idx.length));
+        for (let k = 0; k < K; k++) { const gi = idx.filter(a => lab[a] === k); if (!gi.length) continue; const cm = new Float64Array(F); gi.forEach(a => Z[a].forEach((v, f) => cm[f] += v / gi.length)); gi.forEach(a => Z[a].forEach((v, f) => { sw += (v - cm[f]) ** 2; sb += (cm[f] - m[f]) ** 2; })); } }
+      return sb / sw; };
+    scores.push({ g: fisher(grp, NI * NG, true), c: fisher(ideo, NI, false) });
+  }
+
+  /* ---------- layout ---------- */
+  const lay = [...Array(n)].map((_, a) => { const i = ideo[a], g = grp[a] % NG, k = a % NPG, A = -Math.PI / 2 + i * 2 * Math.PI / 3, cx = 0.5 + 0.29 * Math.cos(A), cy = 0.54 + 0.29 * Math.sin(A), B = A + Math.PI / 3 + g * 2 * Math.PI / 3, gx = cx + 0.105 * Math.cos(B), gy = cy + 0.105 * Math.sin(B), ang = k * 2 * Math.PI / NPG + i; return [gx + 0.048 * Math.cos(ang), gy + 0.048 * Math.sin(ang)]; });
+  const HUE = [[31, 111, 107], [166, 124, 46], [84, 98, 140]], shade = (rgb, s) => `rgb(${rgb.map(c => Math.round(c + (255 - c) * s)).join(',')})`, dark = (rgb, s) => `rgb(${rgb.map(c => Math.round(c * (1 - s))).join(',')})`;
+  const colIdeo = a => shade(HUE[ideo[a]], 0.05), colGrp = a => { const g = grp[a] % NG; return g === 0 ? dark(HUE[ideo[a]], 0.35) : g === 1 ? shade(HUE[ideo[a]], 0.05) : shade(HUE[ideo[a]], 0.5); };
+
+  /* ---------- drawing ---------- */
+  const cv = document.getElementById('tscv'), ctx = cv.getContext('2d');
+  const INK = '#1b2320', SOFT = '#5b6960', FAINT = '#8b968f', LINE = '#dbe0da';
+  let ell = 1, colorBy = 'ideo', sel = 4, W = 0, mobile = false, LW, LH, netBox = null;
+  const font = (px, w = 500) => `${w} ${px}px "Public Sans", sans-serif`;
+  function label(t, x, y, o = {}) { ctx.font = o.font || font(12); ctx.fillStyle = o.color || SOFT; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'middle'; ctx.fillText(t, x, y); }
+  const col = a => colorBy === 'grp' ? colGrp(a) : colIdeo(a);
+  function resize() { const dpr = window.devicePixelRatio || 1; W = cv.clientWidth; mobile = W < 700; LW = mobile ? 420 : 1000; LH = mobile ? 900 : 470; const s = W / LW;
+    cv.style.height = (LH * s) + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(LH * s * dpr); ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); draw(); }
+  function draw() {
+    if (!W) return; ctx.clearRect(0, 0, LW, LH);
+    const nb = mobile ? { x: 0, y: 30, s: 420 } : { x: 0, y: 26, s: 440 }; netBox = nb;
+    const P = lay.map(([x, y]) => [nb.x + x * nb.s, nb.y + y * nb.s * 0.98]);
+    label('The network', nb.x, 12, { font: font(12.5, 700), color: INK });
+    label(`click a node · showing its ℓ = ${ell} skip-graph`, nb.x + nb.s, 12, { font: font(10.5), color: FAINT, align: 'right' });
+    ctx.strokeStyle = 'rgba(91,105,96,0.28)'; ctx.lineWidth = 0.9; edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); ctx.stroke(); });
+    const nbrs = []; for (let b = 0; b < n; b++) if (dist[sel][b] === ell) nbrs.push(b);
+    ctx.strokeStyle = 'rgba(27,35,32,0.75)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]); nbrs.forEach(b => { ctx.beginPath(); ctx.moveTo(P[sel][0], P[sel][1]); ctx.lineTo(P[b][0], P[b][1]); ctx.stroke(); }); ctx.setLineDash([]);
+    const isN = new Set(nbrs);
+    for (let a = 0; a < n; a++) { const [x, y] = P[a], r = a === sel ? 8 : isN.has(a) ? 6.5 : 5; ctx.globalAlpha = a === sel || isN.has(a) ? 1 : 0.55; ctx.fillStyle = col(a); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.strokeStyle = a === sel ? INK : isN.has(a) ? INK : '#fff'; ctx.lineWidth = a === sel ? 2.4 : isN.has(a) ? 1.4 : 1; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    document.getElementById('tsN').textContent = nbrs.length;
+    // slice projections
+    const sx = mobile ? 0 : 480, sy = mobile ? 470 : 26, gap = 16, pw = mobile ? (420 - gap) / 2 : (520 - gap) / 2, ph = mobile ? 180 : 190;
+    label('Slices of the convolution tensor 𝒴 (2-D projections)', sx, mobile ? sy - 10 : 12, { font: font(12.5, 700), color: INK });
+    for (let l = 1; l <= L; l++) {
+      const px = sx + ((l - 1) % 2) * (pw + gap), py = sy + 12 + Math.floor((l - 1) / 2) * (ph + 32), Pp = proj[l - 1];
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; Pp.forEach(([a, b]) => { x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); });
+      const X = v => px + 10 + (v - x0) / (x1 - x0) * (pw - 20), Yv = v => py + 26 + (1 - (v - y0) / (y1 - y0)) * (ph - 36);
+      ctx.fillStyle = l === ell ? '#f3f5f2' : '#ffffff'; ctx.fillRect(px, py, pw, ph); ctx.strokeStyle = l === ell ? INK : LINE; ctx.lineWidth = l === ell ? 1.6 : 1; ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+      for (let a = 0; a < n; a++) { ctx.fillStyle = col(a); ctx.beginPath(); ctx.arc(X(Pp[a][0]), Yv(Pp[a][1]), a === sel ? 5.5 : 3.6, 0, 7); ctx.fill(); if (a === sel) { ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); } }
+      label(`𝒴::${l}  (ℓ = ${l})`, px + 8, py + 13, { font: font(11.5, 700), color: INK });
+      const sc = scores[l - 1]; label(`groups ${sc.g.toFixed(2)} · communities ${sc.c.toFixed(2)}`, px + 2, py + ph + 12, { font: font(10.5, 600), color: SOFT });
+    }
+    const sc = scores[ell - 1]; document.getElementById('tsG').textContent = sc.g.toFixed(2); document.getElementById('tsC').textContent = sc.c.toFixed(2);
+  }
+  document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { ell = +b.dataset.l; document.querySelectorAll('[data-l]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
+  document.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { colorBy = b.dataset.c; document.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
+  cv.addEventListener('click', e => { if (!netBox) return; const r = cv.getBoundingClientRect(), s = LW / r.width, x = (e.clientX - r.left) * s, y = (e.clientY - r.top) * s;
+    let best = -1, bd = 1e9; lay.forEach(([lx, ly], a) => { const dx = netBox.x + lx * netBox.s - x, dy = netBox.y + ly * netBox.s * 0.98 - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = a; } });
+    if (bd < 18 * 18) { sel = best; draw(); } });
+  window.addEventListener('resize', resize); resize();
+}
+</script>
+
+</body>
+</html>
