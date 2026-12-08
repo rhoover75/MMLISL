@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph-Based Forecasting via Multilinear Time-Series Models — Randy C. Hoover</title>
+<meta name="description" content="MMLIS-L research funded by NSWC Dahlgren and NSF: transform-based tensor autoregression (L-TAR) forecasts images, video and dynamic graphs by splitting one tensor problem into many small, parallel autoregressions.">
+<link rel="icon" href="../assets/img/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=9">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/mmlis-logo.png" alt="MMLIS Lab" class="brand-mark"> <small>Randy&nbsp;C.&nbsp;Hoover</small></a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../research.html" class="active">Research</a></li>
+        <li><a href="../people.html">People</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding: 36px 0 52px;">
+  <svg class="hero-lines" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 5 Q220 -2 460 4 T980 1 T1260 6" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 10.5 Q230 5 470 10 T990 6.5 T1260 11" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+    <path d="M-40 16 Q240 10 480 15 T1000 12 T1260 17" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 21.5 Q250 15 490 21 T1010 17 T1260 22" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+  </svg>
+  <div class="wrap" style="grid-template-columns: 1fr; grid-template-areas: none;">
+    <div>
+      <a class="crumb" href="../research.html">All research</a><br>
+      <span class="hero-eyebrow">Research project · U.S. Navy &amp; National Science Foundation · Completed</span>
+      <h1 style="max-width: 30ch;">Graph-Based Forecasting via Multilinear Time-Series Models</h1>
+      <p class="role" style="max-width: 64ch;">How will a network look tomorrow? Which connections will strengthen, and when will communities split apart? This project extended classical autoregressive forecasting to observations that are images, video frames or entire graphs. The result, transform-based tensor autoregression (L‑TAR), was Jackson Cates's flagship dissertation contribution and the forecasting engine behind the lab's later tensor time-series work.</p>
+      <div class="sponsor-strip">
+        <div><span class="tagline">Funded by</span><strong>Naval Surface Warfare Center, Dahlgren Division</strong><br>through the Naval Engineering Education Consortium (N00174‑19‑1‑0014)</div>
+        <div><span class="tagline">Also funded by</span><strong>National Science Foundation</strong><br>NRT #1828462 (2018–2024) · RI #2007367</div>
+        <div><span class="tagline">Team</span><strong>Ph.D.: Jackson Cates (lead)</strong><br>Randy C. Hoover · Kyle Caudle (Mathematics) · Dave Marchette (NSWC Dahlgren)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ===== Idea ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The idea</span>
+        <h2>Forecast the whole graph, not a long vector</h2>
+        <p class="lede">The classical vector autoregression (VAR) predicts the next observation as a weighted sum of recent ones. Applied to a graph, it must first flatten the adjacency matrix into one long vector.</p>
+      </div>
+      <div class="compare">
+        <div class="then">
+          <h3>Flatten, then forecast</h3>
+          <p style="font-size:0.94rem; margin:0;">For a 20-node network, flattening gives a 400-long vector, and every lag of a VAR needs a 400 × 400 coefficient matrix: <strong>160,000 parameters per lag</strong>. The structure of the graph is gone, the model needs huge amounts of data, and it cannot be split up.</p>
+        </div>
+        <div class="now">
+          <h3>Transform, then forecast slice by slice</h3>
+          <p style="font-size:0.94rem; margin:0;">L‑TAR keeps each observation as a tensor and applies an invertible transform (DCT or wavelet) along one mode. In the transform domain the problem separates into 20 small, independent VARs of size 20: <strong>8,000 parameters per lag</strong>, solved by ordinary least squares, in parallel.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== How ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">How it works</span>
+        <h2>One tensor problem, many small ones</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Transform</h3><p>Apply a discrete transform along the third (and higher) modes of every observation. Columns that were correlated become independent.</p></li>
+        <li><h3>Fit independent VARs</h3><p>Each transformed slice is an ordinary vector time series. Fit each with least squares, on as many cores as are available; training time grows linearly with the length of the series.</p></li>
+        <li><h3>Transform back</h3><p>The inverse transform reassembles the coefficient tensors, and forecasts come out in their natural shape: an image, a frame, an adjacency matrix.</p></li>
+      </ol>
+      <div class="compare" style="margin-top: 22px; grid-template-columns: 1fr;">
+        <div class="now"><h3>Handling trends and cycles</h3><p style="font-size:0.94rem; margin:0;">Like ARIMA, the model extends with differencing: <strong>L‑TARI</strong> removes trends, <strong>L‑STAR</strong> removes a seasonal cycle of period <em>s</em>, and <strong>L‑STARI</strong> does both. The paper also extended L‑TAR from 2-D observations to <em>n</em>-dimensional ones, such as color video or multi-company taxi networks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Interactive ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Try it</span>
+        <h2>Forecasting a network that splits and merges</h2>
+        <p>This follows the paper's artificial-graph benchmark: 20 nodes whose connection strengths pulse every 10 steps, while the network slowly separates into two communities of 10 and merges back every 150 steps. Both models train on 600 steps and then forecast the next 150 without seeing any more data.</p>
+      </div>
+      <div class="figure-card">
+        <div class="controls">
+          <button class="chip" data-gm="star" aria-pressed="true">Show L‑STAR (seasonal)</button>
+          <button class="chip" data-gm="tar" aria-pressed="false">Show L‑TAR (8 lags)</button>
+          <button class="chip ghost" id="gplay" aria-label="Pause">Pause</button>
+        </div>
+        <canvas id="gcv" aria-label="True and forecast network drawings with adjacency matrices, and a timeline of cross-community connection strength comparing the truth with L-STAR and L-TAR forecasts"></canvas>
+        <div class="readouts">
+          <div><b id="gS">–</b>L‑STAR forecast error</div>
+          <div><b id="gT">–</b>L‑TAR forecast error</div>
+          <div><b id="gF">–</b>time to fit both models here</div>
+        </div>
+        <p class="fig-caption">Live computation in your browser. Edge weights follow the paper's construction: sinusoids with a random phase per edge, and cross-community edges scaled by a slower cosine, plus noise. Both models use the DCT; L‑STAR uses a seasonal difference of 150 steps and 2 lags, L‑TAR uses 8 lags. Errors are relative (‖truth − forecast‖ / ‖truth‖), averaged over the 150-step forecast. With noise in the data, about 0.07 is the best any forecast can do here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Results</span>
+        <h2>Accurate, and orders of magnitude faster</h2>
+        <p>Relative forecast error from the journal paper, against a multilinear dynamical system (L‑MLDS), an LSTM, a CNN‑LSTM and a flattened VAR, using 5-fold time-series cross-validation. Lower is better; the best result on each dataset is in bold.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="cmp-table">
+          <thead><tr><th>Dataset</th><th>L‑TAR</th><th>L‑TARI</th><th>L‑STAR</th><th>LSTM</th><th>CNN‑LSTM</th><th>L‑MLDS</th><th>VAR</th></tr></thead>
+          <tbody>
+            <tr><td>Sea-surface temperature (5 × 6)</td><td>0.012</td><td><strong>0.006</strong></td><td>0.024</td><td>0.013</td><td>0.033</td><td>0.027</td><td>0.105</td></tr>
+            <tr><td>NASDAQ‑100 (50 × 4)</td><td>0.040</td><td><strong>0.030</strong></td><td>0.053</td><td>0.045</td><td>0.064</td><td>0.037</td><td>0.231</td></tr>
+            <tr><td>Artificial graph (20 × 20)</td><td>0.027</td><td>0.032</td><td><strong>0.021</strong></td><td>0.026</td><td>0.092</td><td>0.045</td><td>0.099</td></tr>
+            <tr><td>NYC taxi trips (10 × 10 × 4)</td><td><strong>0.089</strong></td><td>0.137</td><td>0.099</td><td>0.101</td><td>0.121</td><td>0.127</td><td>0.138</td></tr>
+            <tr><td>Colored MovingMNIST (64 × 64 × 3)</td><td>0.017</td><td>0.022</td><td>0.075</td><td>0.039</td><td><strong>0.008</strong></td><td>0.019</td><td>0.274</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stat-row" style="margin-top: 22px;">
+        <div class="stat"><b>0.1 s</b><span class="label">to train L‑STAR on sea-surface temperature</span><p>versus 75 s for the LSTM, 97 s for the CNN‑LSTM and 37 s for L‑MLDS.</p></div>
+        <div class="stat"><b>≈ 9×</b><span class="label">faster than the LSTM on NYC taxi trips</span><p>379 s versus 3,488 s, with the more accurate forecast, before any parallelism.</p></div>
+        <div class="stat"><b>Near-linear</b><span class="label">speed-up with more cores</span><p>Because the slices are independent, training scaled almost linearly up to 48 CPU cores.</p></div>
+      </div>
+      <p style="margin-top: 18px; font-size: 0.94rem;">Code: <a href="https://github.com/SDM-Multilinear-Research/LTAR" target="_blank" rel="noopener">github.com/SDM-Multilinear-Research/LTAR</a></p>
+    </div>
+  </section>
+
+  <!-- ===== Connections ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Connections</span>
+        <h2>Where it sits in the lab's work</h2>
+        <p>See the <a href="../research.html">research map</a> for how these projects connect.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Built on</span><h3><a href="subspace-learning.html">Multilinear subspace learning</a></h3><p>The transform-based t-product algebra developed under NSF #2007367.</p></div>
+        <div class="pillar"><span class="tagline">Led to</span><h3><a href="temporal-tensor-factorization.html">Temporal tensor factorization</a></h3><p>TTF runs L‑TAR on a low-rank latent series so it can forecast through missing data.</p></div>
+        <div class="pillar"><span class="tagline">Alongside</span><h3><a href="../research.html#p-tsgcn">TSGCN</a> &amp; anomaly detection</h3><p>Hierarchical graph representation learning, and detecting anomalies in tensor time series with 3DTPCA.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Publications ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Publications</span>
+        <h2>Selected papers</h2>
+      </div>
+      <ul class="pub-list">
+        <li>J. Cates, C. Ozdemir, R. C. Hoover, K. Caudle, K. Braman and D. Marchette, &ldquo;Forecasting Multi-Linear Data via Transform-Based Tensor Autoregression,&rdquo; <span class="venue">arXiv</span>, 2024.</li>
+        <li>J. Cates, R. C. Hoover, K. Caudle and D. Marchette, &ldquo;Temporal Tensor Factorization: A Framework for Low-Rank Multilinear Time-Series Forecasting,&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2024.</li>
+        <li>J. Cates, C. Ozdemir, R. C. Hoover, K. Caudle and K. Braman, &ldquo;Anomaly Detection from Multilinear Observations via Time-Series Analysis and 3DTPCA,&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2022.</li>
+        <li>J. Cates, R. C. Hoover, K. Caudle, R. Kopp and C. Ozdemir, &ldquo;Transform-Based Tensor Auto Regression for Multilinear Time Series Forecasting,&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2021.</li>
+      </ul>
+      <p style="margin-top: 14px; font-size: 0.92rem;">More on the <a href="../publications.html">Publications</a> page.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Dr. Randy C. Hoover · Department of Electrical Engineering &amp; Computer Science · South Dakota Mines</div>
+    <div><a href="mailto:Randy.Hoover@sdsmt.edu">Randy.Hoover@sdsmt.edu</a></div>
+  </div>
+</footer>
+
+<script>
+
+/* ---------- L-TAR / L-STAR dynamic-graph demo ---------- */
+{
+  const N = 20, P1 = 10, P2 = 150, TR = 600, W = 150, SIG = 0.03, LAGS_TAR = 8, LAGS_STAR = 2;
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+  const rnd = mulberry(4), Sh = [...Array(N)].map(() => new Float64Array(N));
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) Sh[i][j] = Sh[j][i] = rnd() * 2 * Math.PI;
+  const comm = t => (1 + Math.cos(2 * Math.PI * t / P2)) / 2;
+  const Y = []; for (let t = 0; t < TR + W; t++) { const A = new Float64Array(N * N); for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const e = (1 + Math.sin(2 * Math.PI * t / P1 + Sh[i][j])) / 2, same = (i < 10) === (j < 10); A[i * N + j] = A[j * N + i] = (same ? e : comm(t) * e) + SIG * gauss(rnd); } Y.push(A); }
+  const D = [...Array(N)].map((_, k) => Float64Array.from({ length: N }, (_, j) => Math.sqrt((k ? 2 : 1) / N) * Math.cos(Math.PI * (j + 0.5) * k / N)));
+  function solve(A, B) { const n = A.length, L = A.map(r => Float64Array.from(r)); for (let j = 0; j < n; j++) { let s = L[j][j]; for (let k = 0; k < j; k++) s -= L[j][k] ** 2; L[j][j] = Math.sqrt(Math.max(s, 1e-12)); for (let i = j + 1; i < n; i++) { let t = L[i][j]; for (let k = 0; k < j; k++) t -= L[i][k] * L[j][k]; L[i][j] = t / L[j][j]; } }
+    const m = B[0].length, X = B.map(r => Float64Array.from(r)); for (let c = 0; c < m; c++) { for (let i = 0; i < n; i++) { let s = X[i][c]; for (let k = 0; k < i; k++) s -= L[i][k] * X[k][c]; X[i][c] = s / L[i][i]; } for (let i = n - 1; i >= 0; i--) { let s = X[i][c]; for (let k = i + 1; k < n; k++) s -= L[k][i] * X[k][c]; X[i][c] = s / L[i][i]; } } return X; }
+  // observation = lateral slice N x 1 x N; DCT along mode 3 (columns) -> N independent VARs on the vertical tubes (rows)
+  const toHat = A => { const h = [...Array(N)].map(() => new Float64Array(N)); for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) { let s = 0; for (let c = 0; c < N; c++) s += D[k][c] * A[r * N + c]; h[k][r] = s; } return h; };
+  const fromHat = h => { const A = new Float64Array(N * N); for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { let s = 0; for (let k = 0; k < N; k++) s += D[k][c] * h[k][r]; A[r * N + c] = s; } return A; };
+  function fitLTAR(seq, p) { const H = seq.map(toHat), T = H.length, models = [];
+    for (let k = 0; k < N; k++) { const q = N * p + 1, G = [...Array(q)].map((_, u) => Float64Array.from({ length: q }, (_, v) => u === v ? 1e-4 : 0)), B = [...Array(q)].map(() => new Float64Array(N));
+      for (let t = p; t < T; t++) { const z = new Float64Array(q); z[0] = 1; for (let i = 0; i < p; i++) for (let u = 0; u < N; u++) z[1 + i * N + u] = H[t - 1 - i][k][u]; for (let u = 0; u < q; u++) { const zu = z[u]; if (!zu) continue; for (let v = u; v < q; v++) G[u][v] += zu * z[v]; for (let v = 0; v < N; v++) B[u][v] += zu * H[t][k][v]; } }
+      for (let u = 0; u < q; u++) for (let v = 0; v < u; v++) G[u][v] = G[v][u]; models.push(solve(G, B)); }
+    return { H, models, p }; }
+  function forecastLTAR(m, w) { const { H, models, p } = m, hist = H.slice(-p), out = [];
+    for (let s = 0; s < w; s++) { const nh = models.map((A, k) => { const o = new Float64Array(N); for (let v = 0; v < N; v++) { let a = A[0][v]; for (let i = 0; i < p; i++) { const x = hist[hist.length - 1 - i][k]; for (let u = 0; u < N; u++) a += A[1 + i * N + u][v] * x[u]; } o[v] = a; } return o; }); hist.push(nh); hist.shift(); out.push(fromHat(nh)); }
+    return out; }
+  const t0 = performance.now();
+  const train = Y.slice(0, TR), fTar = forecastLTAR(fitLTAR(train, LAGS_TAR), W);
+  const diff = train.slice(P2).map((A, t) => A.map((v, i) => v - train[t][i])), fd = forecastLTAR(fitLTAR(diff, LAGS_STAR), W), buf = train.slice(-P2), fStar = [];
+  for (let h = 0; h < W; h++) { const base = buf[buf.length - P2], F = fd[h].map((v, i) => v + base[i]); fStar.push(F); buf.push(F); }
+  const fitMs = performance.now() - t0;
+  const relAvg = F => { let n = 0, d = 0; F.forEach((A, h) => A.forEach((v, i) => { const y = Y[TR + h][i]; n += y * y; d += (y - v) ** 2; })); return Math.sqrt(d / n); };
+  document.getElementById('gS').textContent = relAvg(fStar).toFixed(3); document.getElementById('gT').textContent = relAvg(fTar).toFixed(3);
+  document.getElementById('gF').textContent = fitMs < 1000 ? Math.round(fitMs) + ' ms' : (fitMs / 1000).toFixed(1) + ' s';
+  const cross = A => { let s = 0, n = 0; for (let i = 0; i < 10; i++) for (let j = 10; j < N; j++) { s += A[i * N + j]; n++; } return s / n; };
+  const crossY = Y.map(cross), crossS = fStar.map(cross), crossT = fTar.map(cross);
+
+  /* ---------- drawing ---------- */
+  const cv = document.getElementById('gcv'), ctx = cv.getContext('2d');
+  const INK = '#1b2320', SOFT = '#5b6960', FAINT = '#8b968f', LINE = '#dbe0da', TEAL = '#1f6f6b', OCHRE = '#a67c2e';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let show = 'star', cur = 0, hold = 0, playing = !reduce, last = 0, acc = 0, Wd = 0, mobile = false, LW, LH;
+  const font = (px, w = 500) => `${w} ${px}px "Public Sans", sans-serif`;
+  function label(t, x, y, o = {}) { ctx.font = o.font || font(12); ctx.fillStyle = o.color || SOFT; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'middle'; ctx.fillText(t, x, y); }
+  const ramp = v => { const a = Math.max(0, Math.min(1, v)), c0 = [246, 247, 245], c1 = [18, 63, 60]; return `rgb(${c0.map((c, i) => Math.round(c + (c1[i] - c) * a)).join(',')})`; };
+  function nodePos(cx, cy, R) { return [...Array(N)].map((_, i) => { const g = i < 10 ? 0 : 1, k = i % 10, a = (k / 10) * 2 * Math.PI + (g ? Math.PI : 0); return [cx + (g ? 1 : -1) * R * 1.25 + R * 0.85 * Math.cos(a), cy + R * 0.85 * Math.sin(a)]; }); }
+  function network(A, cx, cy, R, col) {
+    const P = nodePos(cx, cy, R);
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const w = Math.max(0, Math.min(1, A[i * N + j])); if (w < 0.04) continue; ctx.strokeStyle = (i < 10) === (j < 10) ? `rgba(31,111,107,${0.08 + 0.55 * w})` : `rgba(166,124,46,${0.06 + 0.7 * w})`; ctx.lineWidth = 0.4 + 1.6 * w; ctx.beginPath(); ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); ctx.stroke(); }
+    P.forEach(([x, y], i) => { ctx.fillStyle = i < 10 ? '#1b2320' : '#6f7d75'; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); });
+  }
+  function heat(A, x0, y0, s) { const c = s / N; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { ctx.fillStyle = i === j ? '#ffffff' : ramp(A[i * N + j]); ctx.fillRect(x0 + j * c, y0 + i * c, c + 0.4, c + 0.4); } ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.strokeRect(x0 - 0.5, y0 - 0.5, s + 1, s + 1);
+    ctx.strokeStyle = 'rgba(27,35,32,0.35)'; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(x0 + s / 2, y0); ctx.lineTo(x0 + s / 2, y0 + s); ctx.moveTo(x0, y0 + s / 2); ctx.lineTo(x0 + s, y0 + s / 2); ctx.stroke(); ctx.setLineDash([]); }
+  function timeline(x0, y0, w, h, series, title, sub, lo, hi) {
+    const t0 = TR - 300, t1 = TR + W - 1, X = t => x0 + (t - t0) / (t1 - t0) * w, Yp = v => y0 + h - (v - lo) / (hi - lo) * h;
+    label(title, x0, y0 - 24, { font: font(12, 700), color: INK }); if (sub) label(sub, x0, y0 - 10, { font: font(10.5), color: FAINT });
+    ctx.fillStyle = '#f3f5f2'; ctx.fillRect(X(TR), y0, X(t1) - X(TR), h); ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+    const line = (fn, a, b, col, lw) => { if (b < a) return; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); for (let t = a; t <= b; t++) { const xx = X(t), yy = Yp(fn(t)); t === a ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy); } ctx.stroke(); };
+    const tc = TR + cur - 1;
+    line(series.y, t0, tc, '#b9c1bb', 1.6);
+    line(series.t, TR, tc, OCHRE, 2); line(series.s, TR, tc, TEAL, 2.3);
+    ctx.strokeStyle = INK; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(TR), y0); ctx.lineTo(X(TR), y0 + h); ctx.stroke(); ctx.setLineDash([]);
+    label('training', X(TR) - 6, y0 + h + 11, { font: font(10), color: FAINT, align: 'right' }); label('forecast →', X(TR) + 6, y0 + h + 11, { font: font(10), color: FAINT });
+  }
+  function legend(x, y) { let xx = x; for (const [t, c] of [['truth', '#b9c1bb'], ['L‑STAR', TEAL], ['L‑TAR', OCHRE]]) { ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(xx, y); ctx.lineTo(xx + 16, y); ctx.stroke(); label(t, xx + 21, y, { font: font(11, 600) }); ctx.font = font(11, 600); xx += 32 + ctx.measureText(t).width; } }
+  function resize() { const dpr = window.devicePixelRatio || 1; Wd = cv.clientWidth; mobile = Wd < 700; LW = mobile ? 420 : 1000; LH = mobile ? 905 : 470; const s = Wd / LW;
+    cv.style.height = (LH * s) + 'px'; cv.width = Math.round(Wd * dpr); cv.height = Math.round(LH * s * dpr); ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); draw(); }
+  function draw() {
+    if (!Wd) return; ctx.clearRect(0, 0, LW, LH);
+    const h = Math.max(0, cur - 1), tNow = TR + h, F = (show === 'star' ? fStar : fTar)[h], fname = show === 'star' ? 'L‑STAR forecast' : 'L‑TAR forecast', fcol = show === 'star' ? TEAL : OCHRE;
+    const pw = mobile ? 205 : 225, R = mobile ? 44 : 50, hs = mobile ? 150 : 150;
+    const panels = [[Y[tNow], 'Truth', INK], [F, fname, fcol]];
+    panels.forEach(([A, t, c], k) => { const x0 = k * (pw + (mobile ? 10 : 20)); label(t, x0, 12, { font: font(12.5, 700), color: c }); label(cur ? `forecast step ${cur} of ${W}` : 'end of training', x0, 28, { font: font(10.5), color: FAINT });
+      network(A, x0 + pw / 2, 104, R, c); heat(A, x0 + (pw - hs) / 2, 196, hs); });
+    label('Edges: teal within a community, ochre between. Darker = stronger.', 0, 368, { font: font(10.5), color: FAINT });
+    const tx = mobile ? 0 : 520, tw = mobile ? 420 : 480, ty = mobile ? 442 : 52;
+    legend(tx, mobile ? 396 : 10);
+    timeline(tx, ty, tw, mobile ? 170 : 160, { y: t => crossY[t], s: t => crossS[t - TR], t: t => crossT[t - TR] }, 'Strength between the two communities', 'average weight of the 100 cross-community edges', -0.05, 0.65);
+    const e = [3, 14]; // one cross-community edge
+    timeline(tx, ty + (mobile ? 250 : 240), tw, mobile ? 170 : 160, { y: t => Y[t][e[0] * N + e[1]], s: t => fStar[t - TR][e[0] * N + e[1]], t: t => fTar[t - TR][e[0] * N + e[1]] }, 'One edge (node 4 to node 15)', 'fast 10-step pulse under the slow split-and-merge cycle', -0.15, 1.15);
+  }
+  function frame(now) { const dt = last ? (now - last) / 1000 : 0; last = now;
+    if (playing) { acc += dt; if (cur >= W) { hold += dt; if (hold > 1.8) { hold = 0; cur = 0; draw(); } } else if (acc > 0.05) { acc = 0; cur++; draw(); } }
+    requestAnimationFrame(frame); }
+  document.querySelectorAll('[data-gm]').forEach(b => b.addEventListener('click', () => { show = b.dataset.gm; document.querySelectorAll('[data-gm]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
+  const pb = document.getElementById('gplay'), setLbl = () => { pb.textContent = playing ? 'Pause' : 'Play'; pb.setAttribute('aria-label', playing ? 'Pause' : 'Play'); };
+  pb.addEventListener('click', () => { playing = !playing; if (playing && cur >= W) cur = 0; setLbl(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting && playing) { playing = false; cv.dataset.auto = '1'; setLbl(); } else if (en.isIntersecting && cv.dataset.auto) { delete cv.dataset.auto; playing = true; setLbl(); } }), { threshold: 0.15 }).observe(cv);
+  if (reduce) cur = W;
+  window.addEventListener('resize', resize); resize(); setLbl(); requestAnimationFrame(frame);
+}
+</script>
+
+</body>
+</html>
