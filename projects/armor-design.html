@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Guided Design of Lightweight Multi-Layer Armor — Randy C. Hoover</title>
+<meta name="description" content="MMLIS-L research project funded by the U.S. Army ERDC Cold Regions Research and Engineering Laboratory (CRREL): AI-guided, physics-screened design of lightweight multi-layer armor, from thousands of generated architectures to a ranked, buildable shortlist. Aligned with SD-ARMOR.">
+<link rel="icon" href="../assets/img/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/mmlis-logo.png" alt="MMLIS Lab" class="brand-mark"> <small>Randy&nbsp;C.&nbsp;Hoover</small></a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../research.html" class="active">Research</a></li>
+        <li><a href="../people.html">People</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding: 36px 0 52px;">
+  <svg class="hero-lines" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 5 Q220 -2 460 4 T980 1 T1260 6" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 10.5 Q230 5 470 10 T990 6.5 T1260 11" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+    <path d="M-40 16 Q240 10 480 15 T1000 12 T1260 17" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 21.5 Q250 15 490 21 T1010 17 T1260 22" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+  </svg>
+  <div class="wrap" style="grid-template-columns: 1fr; grid-template-areas: none;">
+    <div>
+      <a class="crumb" href="../research.html">All research</a><br>
+      <span class="hero-eyebrow">Research project · <span style="white-space:nowrap">U.S. Army ERDC–CRREL</span></span>
+      <h1 style="max-width: 28ch;">AI-Guided Design of Lightweight Multi-Layer Armor</h1>
+      <p class="role" style="max-width: 64ch;">From <em>guess, shoot, repeat</em> to a ranked, buildable shortlist: letting AI propose thousands of armor designs, and letting physics, manufacturing rules and cold-weather performance decide which few are worth building.</p>
+      <div class="sponsor-strip">
+        <div><span class="tagline">Funded by</span><strong>U.S. Army Engineer Research and Development Center (ERDC)</strong><br>Cold Regions Research and Engineering Laboratory (CRREL)</div>
+        <div><span class="tagline">Part of</span><strong><a href="https://sdarmor.org" target="_blank" rel="noopener">SD&#8209;ARMOR</a></strong><br>Build pillar · AI/ML digital core</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ===== Featured effort ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The idea</span>
+        <h2>Search widely before building anything</h2>
+        <p class="lede">A generative model proposes many exotic middle-layer architectures for a three-layer plate, and every one is screened for protection, buildability and cold-weather risk before anything is made. Plates that will see service in cold regions have to work at −40&nbsp;°C, so cold performance is tracked for every design and becomes a hard requirement as cold-temperature data comes in.</p>
+      </div>
+
+      <div class="compare">
+        <div class="then">
+          <h3>How plates are designed today</h3>
+          <ol>
+            <li>An engineer picks materials, layer order and thicknesses from experience.</li>
+            <li>A full plate is built, often with weeks of lead time.</li>
+            <li>It is shot in a cold chamber and filmed at high speed.</li>
+            <li>Pass or fail, change one or two things, and go around again.</li>
+          </ol>
+          <p style="font-size:0.9rem; margin:12px 0 0;">Few designs get tried, unfamiliar ideas stay on the whiteboard, and little learning carries over to the next plate.</p>
+        </div>
+        <div class="now">
+          <h3>What we propose</h3>
+          <ol>
+            <li>Generate thousands of candidate plates, including ones nobody would sketch by hand.</li>
+            <li>Throw out anything that can't be manufactured at panel scale.</li>
+            <li>Rank the rest with physics models of rising cost, with honest uncertainty.</li>
+            <li>Build and shoot only the few that are most likely to work, or that will teach the models the most.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><b>10³–10⁴</b><span class="label">designs considered per round</span><p>Most are rejected in milliseconds by physics or buildability rules.</p></div>
+        <div class="stat"><b>5–20</b><span class="label">designs simulated in depth</span><p>Expensive finite-element runs are spent only on the shortlist.</p></div>
+        <div class="stat"><b>2–5</b><span class="label">plates built and shot</span><p>Each one predicted blind first, then used to recalibrate the models.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Wave animation ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Inside the physics screen</span>
+        <h2>Watching a stress wave cross the plate</h2>
+        <p>When a projectile strikes, a compressive wave races through the ceramic strike face at kilometres per second. At every joint, part of it reflects and part carries on. A well-chosen middle layer can keep almost all of that energy from reaching the backing. Pick a design and watch the first 12&nbsp;microseconds.</p>
+      </div>
+
+      <div class="figure-card">
+        <div class="controls" role="group" aria-label="Choose a plate design">
+          <button class="chip" data-design="conv" aria-pressed="true">Conventional</button>
+          <button class="chip" data-design="cubes" aria-pressed="false">Cubes in matrix</button>
+          <button class="chip" data-design="octet" aria-pressed="false">Octet lattice</button>
+          <button class="chip" data-design="screens" aria-pressed="false">Woven screens</button>
+          <button class="chip ghost" id="wplay" aria-label="Pause animation">Pause</button>
+        </div>
+        <canvas id="wave" height="460" aria-label="Animated stress wave in a three-layer armor plate: stress profile, the plate cross-section, and a time–depth map that builds upward as time advances"></canvas>
+        <div class="readouts">
+          <div><b id="rTime">0.0 µs</b>time after impact</div>
+          <div><b id="rBack">0.0%</b>impact energy reaching the backing</div>
+          <div><b id="rStack">–</b>layers (strike · middle · backing)</div>
+        </div>
+        <p class="fig-caption">A 1D elastic–plastic finite-difference solve, the same kind used as the screen's "tier 1" model: a steel slab of equal mass per area strikes the plate at 850&nbsp;m/s; stresses are capped at each material's strength, and joints and ceramics can debond or spall in tension. Ochre lines are joints. Simplified, illustrative material properties — a teaching version of the screen, not design data.</p>
+      </div>
+
+      <figure class="static-fig" style="margin-top: 26px;">
+        <img src="../assets/img/projects/armor/wave-maps.png" alt="Four time–depth stress maps from the screening run: conventional plate passes 3.1% of impact energy to the backing, cubes in matrix 0.6%, octet lattice 0.0%, woven screens 0.1%." loading="lazy">
+        <figcaption>From the first screening run: the same kind of time–depth maps for four finalists. A middle layer cuts the energy reaching the backing from 3.1% to under 1%; the low-impedance lattice passes almost none in 1D. Whether that holds in 2D and 3D is exactly what the finite-element tiers are for.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== Workflow ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The workflow</span>
+        <h2>Six steps, one loop</h2>
+        <p>Materials scientists, mechanicians, mathematicians, ML researchers and test engineers each lead a step. Every design keeps one linked record, from concept to simulation to shot, and results from step 6 feed straight back into step 1.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Generate concepts</h3><p>A generative model, briefed on the threat, weight budget and processes, writes structured "concept cards"; experts red-team them; a sampler turns each card into thousands of concrete plates.</p></li>
+        <li><h3>Buildability gate</h3><p>Hard manufacturing rules (minimum feature size, cells through the layer, tiles per panel, compatible materials and joints) plus a readiness score. Every rejection keeps its reason.</p></li>
+        <li><h3>Screen</h3><p>Analytic ballistic-limit models score survivors in milliseconds. Quality-diversity search keeps the best design in every family, so unusual ideas aren't crowded out.</p></li>
+        <li><h3>Simulate</h3><p>Stress-wave codes, then 2D and fully resolved 3D finite elements, each tier 100–1,000× costlier than the last, connected by machine-learned surrogates.</p></li>
+        <li><h3>Build and test</h3><p>A few coupons and plates, instrumented with digital image correlation, back-face velocimetry and post-test CT, each predicted blind before the shot.</p></li>
+        <li><h3>Calibrate and learn</h3><p>Bayesian calibration replaces assumed coefficients with fitted ones, and multi-fidelity learning makes the next round's screen more accurate.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== Funnel ===== -->
+  <section class="section">
+    <div class="wrap two-col">
+      <div>
+        <div class="section-head" style="margin-bottom: 18px;">
+          <span class="kicker">First demonstration run</span>
+          <h2>From 19 concepts to 9 finalists in two minutes</h2>
+        </div>
+        <p>In a first end-to-end pass on literature data, the pipeline sampled over a quarter of a million plates, discarded the ones over the weight budget or impossible to build, and screened the rest down to a diverse shortlist.</p>
+        <p>One result stood out: the lightest design that stopped the threat was a printed ceramic gyroid that <em>can't currently be built</em> at panel scale. Without the buildability gate, the simulation's favorite would have been a plate nobody can make.</p>
+        <p class="caveat">Early-stage work: room-temperature literature properties, assumed middle-layer coefficients, placeholder manufacturing rules and a generic threat. Rankings are hypotheses to test, not findings.</p>
+      </div>
+      <div class="funnel" aria-label="Design funnel">
+        <div class="funnel-row"><div class="what">Designs sampled<small>across 19 + 1 families</small></div><div class="bar-wrap"><div class="bar" style="width:100%">275,634</div></div></div>
+        <div class="funnel-row"><div class="what">Within weight budget<small>≤ 55 kg/m²</small></div><div class="bar-wrap"><div class="bar" style="width:81.9%">30,000</div></div></div>
+        <div class="funnel-row"><div class="what">Buildable<small>pass every gate</small></div><div class="bar-wrap"><div class="bar" style="width:78.6%">19,898</div></div></div>
+        <div class="funnel-row"><div class="what">Pass the screen<small>analytic V50 ≥ 95% of threat</small></div><div class="bar-wrap"><div class="bar" style="width:72.1%">8,853</div></div></div>
+        <div class="funnel-row"><div class="what">Simulated<small>stress-wave code</small></div><div class="bar-wrap"><div class="bar" style="width:48.6%">450</div></div></div>
+        <div class="funnel-row"><div class="what">Family winners<small>lightest with 5% margin</small></div><div class="bar-wrap"><div class="bar" style="width:23.0%">18</div></div></div>
+        <div class="funnel-row"><div class="what">Deep dive<small>1,080 runs with uncertain properties</small></div><div class="bar-wrap"><div class="bar" style="width:17.5%">9</div></div></div>
+        <p class="fig-caption" style="margin-top:4px;">Bar lengths on a log scale.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Families ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">What the generator proposed</span>
+        <h2>19 exotic middle-layer families</h2>
+        <p>Borrowing mechanisms from biology, spacecraft shielding, helmets and crash absorbers. Every family fills the same structured design record, so one search and one database cover them all.</p>
+      </div>
+
+      <div class="fam-grid">
+        <div class="fam"><img src="../assets/img/projects/armor/fam-spheres.png" alt="" loading="lazy"><div><em>Solids in matrix</em><b>Spheres in matrix</b><span>Oblique contacts deflect the core</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-cubes.png" alt="" loading="lazy"><div><em>Solids in matrix</em><b>Disjoint cubes</b><span>Edges induce yaw; dense packing</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-hex.png" alt="" loading="lazy"><div><em>Solids in matrix</em><b>Hex prism mosaic</b><span>Cracks stay in one cell</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-tetra.png" alt="" loading="lazy"><div><em>Solids in matrix</em><b>Tetrahedra</b><span>Sharp edges fracture the core</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-rods.png" alt="" loading="lazy"><div><em>Solids in matrix</em><b>Short aligned rods</b><span>Columns blunt, then buckle</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-nacre.png" alt="" loading="lazy"><div><em>Solids in matrix</em><b>Nacre-like platelets</b><span>Sliding platelets deflect cracks</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-interlock.png" alt="" loading="lazy"><div><em>Solids in matrix</em><b>Interlocking blocks</b><span>Cracked blocks stay locked in</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-chains.png" alt="" loading="lazy"><div><em>Solids in matrix</em><b>Sphere chains</b><span>Split the pulse into weaker waves</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-octet.png" alt="" loading="lazy"><div><em>Lattices and foams</em><b>Octet-truss lattice</b><span>Stiff, progressive crush</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-gyroid-metal.png" alt="" loading="lazy"><div><em>Lattices and foams</em><b>Gyroid (metal)</b><span>No nodes, stable crush plateau</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-gyroid-ceramic.png" alt="" loading="lazy"><div><em>Lattices and foams</em><b>Gyroid (ceramic)</b><span>Hard skeleton breaks in stages</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-honeycomb.png" alt="" loading="lazy"><div><em>Lattices and foams</em><b>Filled honeycomb</b><span>Cheap, mature, confines damage</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-foam.png" alt="" loading="lazy"><div><em>Lattices and foams</em><b>Metal foam</b><span>Long flat crush, mitigates shock</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-snap.png" alt="" loading="lazy"><div><em>Lattices and foams</em><b>Snap-through lattice</b><span>Beams snap and trap energy</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-woven.png" alt="" loading="lazy"><div><em>Screens and plates</em><b>Woven screens</b><span>Notch the core, spread as membrane</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-perforated.png" alt="" loading="lazy"><div><em>Screens and plates</em><b>Perforated plate</b><span>Hole edges bend the core</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-helicoid.png" alt="" loading="lazy"><div><em>Laminates and graded</em><b>Helicoidal fibers</b><span>Twisting cracks spread energy</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-coldspray.png" alt="" loading="lazy"><div><em>Laminates and graded</em><b>Graded cold spray</b><span>Impedance graded through the layer</span></div></div>
+        <div class="fam"><img src="../assets/img/projects/armor/fam-stf.png" alt="" loading="lazy"><div><em>Laminates and graded</em><b>Shear-thickening fabric</b><span>Stiffens at high rate</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== The center ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The bigger picture</span>
+        <h2>How this connects to SD&#8209;ARMOR</h2>
+        <p><a href="https://sdarmor.org" target="_blank" rel="noopener">SD&#8209;ARMOR</a> is a South Dakota Governor's Research Center of Excellence spanning five Board of Regents institutions. Its research is organized around three pillars, tied together by shared AI/ML and computing. This CRREL project is a direct contributor to the Build pillar, and the methods it develops feed the center's digital core.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Build</span><h3>Advanced manufacturing &amp; munitions</h3><p>Materials, architectures and processes for lighter, stronger protective and energetic systems.</p></div>
+        <div class="pillar"><span class="tagline">Protect</span><h3>Resilient operational technology</h3><p>Securing the industrial control systems and operational networks that critical infrastructure runs on.</p></div>
+        <div class="pillar"><span class="tagline">Sustain</span><h3>Secure defense supply chains</h3><p>Provenance science: knowing where materials and parts came from, and whether they can be trusted.</p></div>
+      </div>
+      <p class="core-band"><strong>Our role: the digital core.</strong> MMLIS&#8209;L leads the shared machine-learning, surrogate-modeling and uncertainty-quantification work that every pillar draws on. The generative design, multi-fidelity screening and active-learning tools built for this Army project are the same ones the center applies to manufacturing, operational-technology and supply-chain problems.</p>
+    </div>
+  </section>
+
+  <!-- ===== Tool CTA ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="tool-cta">
+        <div>
+          <span class="hero-eyebrow" style="margin-bottom:8px;">Interactive tool</span>
+          <h2>Armor Stack Explorer</h2>
+          <p style="margin-bottom:16px;">Build your own plate from a strike face, any number of exotic middle layers and a backing. See where it lands among 20,000 screened designs, then change the model's assumptions and watch the ranking move.</p>
+          <a class="btn" href="armor-stack-explorer.html">Open the explorer</a>
+        </div>
+        <ul>
+          <li>Weight, estimated ballistic limit and buildability verdict, live</li>
+          <li>A 1D stress-wave map of your stack</li>
+          <li>Animated penetration model: where the bullet's energy goes</li>
+          <li>"What if the assumptions are wrong?" sliders</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Dr. Randy C. Hoover · Department of Electrical Engineering &amp; Computer Science · South Dakota Mines</div>
+    <div><a href="mailto:Randy.Hoover@sdsmt.edu">Randy.Hoover@sdsmt.edu</a></div>
+  </div>
+</footer>
+
+<script>
+/* Stress-wave animation: 1D elastic–plastic staggered-grid solve, illustrative properties. */
+(function () {
+  const canvas = document.getElementById('wave');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  // rho kg/m3, c m/s, Y = compressive strength cap (Pa), T = tensile cutoff (Pa)
+  const M = {
+    steel:   { rho: 7850, c: 5900,  Y: 2.5e9, T: 0,      name: 'steel' },
+    B4C:     { rho: 2510, c: 14000, Y: 3.0e9, T: 0.30e9, name: 'B₄C', fill: '#3d4c47' },
+    UHMWPE:  { rho: 970,  c: 2500,  Y: 0.3e9, T: 0.50e9, name: 'UHMWPE', fill: '#dfe6e2' },
+    aramid:  { rho: 1440, c: 2600,  Y: 0.25e9, T: 0.50e9, name: 'aramid', fill: '#e6dcc4' },
+    cubes:   { rho: 2080, c: 6200,  Y: 0.4e9, T: 0.10e9, name: 'B₄C cubes + polyurea', fill: '#8fa7a0' },
+    octet:   { rho: 890,  c: 2300,  Y: 0.12e9,T: 0.05e9, name: 'Ti octet lattice', fill: '#c9d6d2' },
+    screens: { rho: 2000, c: 2600,  Y: 0.25e9, T: 0.10e9, name: 'Ti screens + polyurea', fill: '#a9bab4' }
+  };
+  const DESIGNS = {
+    conv:    [['B4C', 9.8], ['UHMWPE', 9.6]],
+    cubes:   [['B4C', 9.0], ['cubes', 4.8], ['UHMWPE', 7.5]],
+    octet:   [['B4C', 5.5], ['octet', 14.9], ['aramid', 5.6]],
+    screens: [['B4C', 8.6], ['screens', 4.3], ['UHMWPE', 7.9]]
+  };
+  const DX = 0.2e-3, TEND = 12e-6, V0 = 850, JOINT_T = 0.05e9, SMAX = 3.0e9, NROWS = 240;
+  const PROJ_MM = 22; // 8 g steel core spread over its own area ≈ 22 mm of steel
+
+  function simulate(key) {
+    const layers = DESIGNS[key];
+    const np = Math.round(PROJ_MM / 0.2);
+    const cells = [], ids = [];
+    for (let i = 0; i < np; i++) { cells.push(M.steel); ids.push(-1); }
+    layers.forEach(([m, h], li) => { const n = Math.round(h / 0.2); for (let i = 0; i < n; i++) { cells.push(M[m]); ids.push(li); } });
+    const N = cells.length, nt = N - np;
+    const rho = new Float64Array(N), Z2 = new Float64Array(N), Y = new Float64Array(N), T = new Float64Array(N), rc = new Float64Array(N);
+    let cmax = 0;
+    for (let j = 0; j < N; j++) { const m = cells[j]; rho[j] = m.rho; Z2[j] = m.rho * m.c * m.c; Y[j] = m.Y; T[j] = m.T; rc[j] = m.rho * m.c; cmax = Math.max(cmax, m.c); }
+    // contact and joints can't hold much tension
+    T[np - 1] = 0; T[np] = 0;
+    for (let j = np + 1; j < N; j++) if (ids[j] !== ids[j - 1]) { T[j] = Math.min(T[j], JOINT_T); T[j - 1] = Math.min(T[j - 1], JOINT_T); }
+    const v = new Float64Array(N + 1), p = new Float64Array(N), q = new Float64Array(N);
+    for (let i = 0; i < np; i++) v[i] = V0;
+    const dt = 0.45 * DX / cmax, steps = Math.ceil(TEND / dt);
+    const backStart = N - Math.round(layers[layers.length - 1][1] / 0.2);
+    const KE0 = 0.5 * M.steel.rho * PROJ_MM * 1e-3 * V0 * V0; // J/m2
+    const rows = [], energy = [];
+    let flux = 0, nextRow = 0;
+    for (let s = 0; s <= steps; s++) {
+      const t = s * dt;
+      if (t >= nextRow * TEND / (NROWS - 1) - 1e-15 && rows.length < NROWS) {
+        const r = new Float32Array(nt);
+        for (let j = 0; j < nt; j++) r[j] = Math.max(0, p[np + j]);
+        rows.push(r); energy.push(Math.max(0, flux) / KE0); nextRow++;
+      }
+      for (let i = 1; i < N; i++) v[i] += dt / (0.5 * (rho[i - 1] + rho[i])) * ((p[i - 1] + q[i - 1]) - (p[i] + q[i])) / DX;
+      v[0] += dt / rho[0] * (0 - (p[0] + q[0])) / (0.5 * DX);
+      v[N] += dt / rho[N - 1] * ((p[N - 1] + q[N - 1]) - 0) / (0.5 * DX);
+      for (let j = 0; j < N; j++) {
+        const dv = v[j + 1] - v[j];
+        let pj = p[j] - dt * Z2[j] * dv / DX;
+        if (pj > Y[j]) pj = Y[j];
+        if (pj < -T[j]) pj = -T[j];
+        p[j] = pj;
+        q[j] = dv < 0 ? -0.35 * rc[j] * dv : 0;
+      }
+      flux += p[backStart] * v[backStart] * dt; // work done across the joint into the backing
+    }
+    return { layers, rows, energy, nt };
+  }
+
+  // colormap: paper -> teal -> deep ink
+  const STOPS = [[0, [246, 247, 245]], [0.18, [203, 225, 221]], [0.5, [62, 140, 134]], [0.78, [31, 95, 92]], [1, [14, 42, 40]]];
+  function cmap(u) {
+    u = Math.max(0, Math.min(1, u));
+    for (let k = 1; k < STOPS.length; k++) if (u <= STOPS[k][0]) {
+      const [a, ca] = STOPS[k - 1], [b, cb] = STOPS[k], f = (u - a) / (b - a);
+      return [ca[0] + f * (cb[0] - ca[0]), ca[1] + f * (cb[1] - ca[1]), ca[2] + f * (cb[2] - ca[2])];
+    }
+    return STOPS[STOPS.length - 1][1];
+  }
+
+  const barC = document.createElement('canvas'); barC.height = 1; const barG = barC.getContext('2d');
+  const cache = {};
+  let cur = 'conv', sim = null, frame = 0, playing = true, last = 0, hold = 0, mapImg = null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) playing = false;
+
+  function buildMap(S) {
+    const off = document.createElement('canvas');
+    off.width = S.nt; off.height = NROWS;
+    const g = off.getContext('2d'), img = g.createImageData(S.nt, NROWS);
+    for (let r = 0; r < NROWS; r++) for (let j = 0; j < S.nt; j++) {
+      const c = cmap(Math.sqrt(S.rows[r][j] / SMAX)), k = ((NROWS - 1 - r) * S.nt + j) * 4;
+      img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    return off;
+  }
+
+  function select(key) {
+    cur = key;
+    if (!cache[key]) { const S = simulate(key); S.map = buildMap(S); cache[key] = S; }
+    sim = cache[key]; mapImg = sim.map;
+    frame = reduce ? NROWS - 1 : 0; hold = 0;
+    document.querySelectorAll('[data-design]').forEach(b => b.setAttribute('aria-pressed', b.dataset.design === key));
+    document.getElementById('rStack').textContent = sim.layers.map(([m, h]) => h.toFixed(1)).join(' · ') + ' mm';
+    draw();
+  }
+
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = canvas.clientWidth; H = W < 560 ? 420 : 460;
+    canvas.style.height = H + 'px';
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    if (!sim || !W) return;
+    const L = W < 560 ? 40 : 52, R = 14, pw = W - L - R;
+    const total = sim.nt * 0.2, xs = mm => L + mm / total * pw;
+    const f = Math.min(frame, NROWS - 1), row = sim.rows[f];
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '12px "Public Sans", sans-serif'; ctx.textBaseline = 'middle';
+    const ink = '#1b2320', soft = '#5b6960', faint = '#8b968f', line = '#dbe0da', ochre = '#a67c2e', teal = '#1f6f6b';
+
+    // joints (mm)
+    const joints = []; let acc = 0;
+    sim.layers.forEach(([m, h], i) => { acc += h; if (i < sim.layers.length - 1) joints.push(acc); });
+
+    // --- A: stress profile ---
+    const a0 = 14, a1 = 120;
+    const ys = s => a1 - Math.min(1, s / SMAX) * (a1 - a0);
+    ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.fillStyle = faint; ctx.textAlign = 'right';
+    [0, 1, 2, 3].forEach(g => { const y = ys(g * 1e9); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.fillText(g + (g === 3 ? ' GPa' : ''), L - 6, y); });
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(xs(0), ys(0));
+    for (let j = 0; j < sim.nt; j++) ctx.lineTo(xs((j + 0.5) * 0.2), ys(row[j]));
+    ctx.lineTo(xs(total), ys(0)); ctx.closePath();
+    ctx.fillStyle = 'rgba(31,111,107,0.14)'; ctx.fill();
+    ctx.beginPath();
+    for (let j = 0; j < sim.nt; j++) { const x = xs((j + 0.5) * 0.2), y = ys(row[j]); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.strokeStyle = teal; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    ctx.textAlign = 'left'; ctx.fillStyle = soft; ctx.fillText('Compressive stress', L + 4, a0 - 2);
+
+    // --- B: plate cross-section ---
+    const b0 = 146, b1 = 196;
+    let x0 = 0;
+    sim.layers.forEach(([m, h]) => { ctx.fillStyle = M[m].fill; ctx.fillRect(xs(x0), b0, xs(x0 + h) - xs(x0), b1 - b0); x0 += h; });
+    const rowData = barG.createImageData(sim.nt, 1);
+    for (let j = 0; j < sim.nt; j++) {
+      const u = row[j] / SMAX, c = cmap(Math.sqrt(u)), k = j * 4;
+      rowData.data[k] = c[0]; rowData.data[k + 1] = c[1]; rowData.data[k + 2] = c[2];
+      rowData.data[k + 3] = u < 0.01 ? 0 : Math.round(255 * Math.min(0.95, 0.25 + u));
+    }
+    barC.width = sim.nt; barG.putImageData(rowData, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(barC, 0, 0, sim.nt, 1, xs(0), b0, pw, b1 - b0);
+    ctx.strokeStyle = ochre; ctx.lineWidth = 2;
+    joints.forEach(J => { ctx.beginPath(); ctx.moveTo(xs(J), b0 - 4); ctx.lineTo(xs(J), b1 + 4); ctx.stroke(); });
+    ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.strokeRect(xs(0), b0, pw, b1 - b0);
+    // impact arrow
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(L - 4, (b0 + b1) / 2); ctx.lineTo(L - 14, (b0 + b1) / 2 - 7); ctx.lineTo(L - 14, (b0 + b1) / 2 + 7); ctx.fill();
+    // layer labels
+    ctx.fillStyle = soft; ctx.textAlign = 'center'; x0 = 0;
+    const narrow = W < 560;
+    sim.layers.forEach(([m, h], i) => {
+      const label = narrow ? ['strike', 'middle', 'backing'][i === sim.layers.length - 1 ? 2 : i] : M[m].name;
+      const cx = xs(x0 + h / 2); ctx.fillText(label, cx, b1 + 16); x0 += h;
+    });
+
+    // --- C: time–depth map ---
+    const c0 = 236, c1 = H - 34, ch = c1 - c0;
+    ctx.fillStyle = '#f6f7f5'; ctx.fillRect(L, c0, pw, ch);
+    const shown = (f + 1) / NROWS;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(mapImg, 0, NROWS - (f + 1), sim.nt, f + 1, L, c1 - ch * shown, pw, ch * shown);
+    ctx.strokeStyle = ochre; ctx.lineWidth = 1.5;
+    joints.forEach(J => { ctx.beginPath(); ctx.moveTo(xs(J), c0); ctx.lineTo(xs(J), c1); ctx.stroke(); });
+    ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.strokeRect(L, c0, pw, ch);
+    // current-time line
+    const yt = c1 - ch * shown; ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(L, yt); ctx.lineTo(L + pw, yt); ctx.stroke(); ctx.setLineDash([]);
+    // axes
+    ctx.fillStyle = faint; ctx.textAlign = 'right';
+    [0, 4, 8, 12].forEach(tk => ctx.fillText(tk + (tk === 12 ? ' µs' : ''), L - 6, c1 - tk / 12 * ch));
+    ctx.textAlign = 'center';
+    const step = total > 24 ? 10 : 5;
+    for (let d = 0; d <= total + 0.01; d += step) ctx.fillText(d, xs(d), c1 + 13);
+    ctx.fillText('depth into plate (mm)', L + pw / 2, c1 + 27);
+    ctx.save(); ctx.translate(12, (c0 + c1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = soft; ctx.fillText('time ↑', 0, 0); ctx.restore();
+
+    document.getElementById('rTime').textContent = (f / (NROWS - 1) * 12).toFixed(1) + ' µs';
+    document.getElementById('rBack').textContent = (sim.energy[f] * 100).toFixed(1) + '%';
+  }
+
+  function tick(ts) {
+    if (playing) {
+      if (!last) last = ts;
+      const dtms = ts - last;
+      if (frame < NROWS - 1) { if (dtms > 22) { frame++; last = ts; draw(); } }
+      else { hold += dtms; last = ts; if (hold > 2200) { frame = 0; hold = 0; draw(); } }
+    } else last = ts;
+    requestAnimationFrame(tick);
+  }
+
+  document.querySelectorAll('[data-design]').forEach(b => b.addEventListener('click', () => { select(b.dataset.design); if (!reduce) { playing = true; setPlayLabel(); } }));
+  const pb = document.getElementById('wplay');
+  function setPlayLabel() { pb.textContent = playing ? 'Pause' : (frame >= NROWS - 1 ? 'Replay' : 'Play'); pb.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation'); }
+  pb.addEventListener('click', () => { if (!playing && frame >= NROWS - 1) frame = 0; playing = !playing; setPlayLabel(); draw(); });
+  window.addEventListener('resize', resize);
+  // only animate while visible
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && playing) { playing = false; canvas.dataset.auto = '1'; setPlayLabel(); } else if (e.isIntersecting && canvas.dataset.auto) { delete canvas.dataset.auto; playing = true; setPlayLabel(); } }), { threshold: 0.2 }).observe(canvas);
+  select('conv'); resize(); setPlayLabel();
+  requestAnimationFrame(tick);
+})();
+</script>
+
+</body>
+</html>
