@@ -245,9 +245,10 @@ function runRecon(raw) {
   // ---------- drawing ----------
   const slider = document.getElementById('kslider'), kval = document.getElementById('kval');
   let k = +slider.value, vi = 0, playing = !reduce, acc = 0, last = 0, W = 0, mobile = false, LW, LH;
-  const tile = document.createElement('canvas'); tile.width = tile.height = N; const tg = tile.getContext('2d'); const tid = tg.createImageData(N, N);
-  function drawImg(img, x, y, s) { for (let i = 0; i < N * N; i++) { const v = Math.max(0, Math.min(255, Math.round(img[i] * 255))); tid.data[i * 4] = tid.data[i * 4 + 1] = tid.data[i * 4 + 2] = v; tid.data[i * 4 + 3] = 255; }
-    tg.putImageData(tid, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(tile, x, y, s, s); ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, s + 1, s + 1); }
+  // one scratch canvas per tile: Safari defers drawImage from a canvas, so reusing one would show the last tile three times
+  const tiles = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); return { c, g, d: g.createImageData(N, N) }; });
+  function drawImg(img, x, y, s, slot) { const t = tiles[slot], dd = t.d.data; for (let i = 0; i < N * N; i++) { const v = Math.max(0, Math.min(255, Math.round(img[i] * 255))); dd[i * 4] = dd[i * 4 + 1] = dd[i * 4 + 2] = v; dd[i * 4 + 3] = 255; }
+    t.g.putImageData(t.d, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(t.c, x, y, s, s); ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, s + 1, s + 1); }
   const font = (px, w = 500) => `${w} ${px}px "Public Sans", sans-serif`;
   function label(t, x, y, o = {}) { ctx.font = o.font || font(12); ctx.fillStyle = o.color || SOFT; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); }
   function resize() { const dpr = window.devicePixelRatio || 1; W = cv.clientWidth; mobile = W < 700; LW = mobile ? 420 : 1000; LH = mobile ? 520 : 290; const s = W / LW;
@@ -257,7 +258,7 @@ function runRecon(raw) {
     const x = test[vi], rt = tsvdRecon(x, k), rp = pcaRecon(x, k), et = relErr(x, rt), ep = relErr(x, rp);
     const s = mobile ? 124 : 168, gap = mobile ? 10 : 22, x0 = 0, y0 = 26;
     const items = [[x, 'Held-out view', INK, `angle ${((vi * 2 + 1) * 360 / NV).toFixed(1)}°`], [rt, `t-SVD, k = ${k}`, TEAL, `error ${(et * 100).toFixed(1)}%`], [rp, `Matrix PCA, k = ${k}`, OCHRE, `error ${(ep * 100).toFixed(1)}%`]];
-    items.forEach(([img, t, c, sub], i) => { const xx = x0 + i * (s + gap); label(t, xx, 12, { font: font(12.5, 700), color: c }); drawImg(img, xx, y0, s); label(sub, xx, y0 + s + 14, { font: font(11.5, 600), color: i ? c : SOFT }); });
+    items.forEach(([img, t, c, sub], i) => { const xx = x0 + i * (s + gap); label(t, xx, 12, { font: font(12.5, 700), color: c }); drawImg(img, xx, y0, s, i); label(sub, xx, y0 + s + 14, { font: font(11.5, 600), color: i ? c : SOFT }); });
     // error-vs-k plot
     const P = mobile ? { x: 0, y: y0 + s + 46, w: LW, h: LH - (y0 + s + 46) - 6 } : { x: 3 * (s + gap) + 30, y: 10, w: LW - (3 * (s + gap) + 30), h: LH - 20 };
     const pl = { l: 36, r: 10, t: 22, b: 26 }, X = kk => P.x + pl.l + (kk - 1) / (KMAX - 1) * (P.w - pl.l - pl.r);
