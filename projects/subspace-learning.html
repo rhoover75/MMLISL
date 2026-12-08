@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dimensionality Reduction &amp; Knowledge Discovery via Multilinear Subspace Learning — Randy C. Hoover</title>
+<meta name="description" content="NSF-funded MMLIS-L research on multilinear subspace learning with the tensor t-product: tensor PCA, discriminant analysis, fast t-SVD and Grassmann-manifold classification that keep images and videos in their natural multi-way form.">
+<link rel="icon" href="../assets/img/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=9">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/mmlis-logo.png" alt="MMLIS Lab" class="brand-mark"> <small>Randy&nbsp;C.&nbsp;Hoover</small></a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../research.html" class="active">Research</a></li>
+        <li><a href="../people.html">People</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding: 36px 0 52px;">
+  <svg class="hero-lines" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 5 Q220 -2 460 4 T980 1 T1260 6" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 10.5 Q230 5 470 10 T990 6.5 T1260 11" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+    <path d="M-40 16 Q240 10 480 15 T1000 12 T1260 17" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 21.5 Q250 15 490 21 T1010 17 T1260 22" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+  </svg>
+  <div class="wrap" style="grid-template-columns: 1fr; grid-template-areas: none;">
+    <div>
+      <a class="crumb" href="../research.html">All research</a><br>
+      <span class="hero-eyebrow">Research project · National Science Foundation · Completed</span>
+      <h1 style="max-width: 30ch;">Dimensionality Reduction &amp; Knowledge Discovery via Multilinear Subspace Learning</h1>
+      <p class="role" style="max-width: 64ch;">Images, videos and multi-sensor records are naturally multi-way arrays. Classic tools like PCA and LDA flatten them into long vectors first, throwing away structure. This project rebuilt those tools on a tensor algebra, the <em>t-product</em>, so data can be compressed, recognized and classified in its natural form. It became the foundation for much of the lab's later work.</p>
+      <div class="sponsor-strip">
+        <div><span class="tagline">Funded by</span><strong>National Science Foundation · Award #2007367</strong><br>RI: Small · Aug 2020 – Aug 2025</div>
+        <div><span class="tagline">Team</span><strong>PI: Randy C. Hoover</strong><br>Co-PIs: Kyle Caudle &amp; Karen Braman (Mathematics) · Ph.D.: Cagri Ozdemir</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ===== Why ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The idea</span>
+        <h2>Don't flatten the data</h2>
+        <p class="lede">To run PCA on a stack of images, each image is unrolled into one long vector. That destroys the spatial relationships between neighboring pixels, and with few images and many pixels it runs into the small-sample-size problem.</p>
+      </div>
+      <div class="compare">
+        <div class="then">
+          <h3>Tucker and CP decompositions</h3>
+          <p style="font-size:0.94rem; margin:0;">The standard multi-way tools. Tucker keeps orthogonal factors but a dense, hard-to-interpret core; CP gives a diagonal core but non-orthogonal factors. Neither supports the full toolkit of matrix algebra: inverses, eigenvalues, a clean notion of rank.</p>
+        </div>
+        <div class="now">
+          <h3>The t-product and t-SVD</h3>
+          <p style="font-size:0.94rem; margin:0;">Multiply tensors by treating their tubes as circular convolutions (or, more generally, through any invertible transform). The resulting t-SVD has orthogonal factors <em>and</em> a diagonal core, and supports eigendecompositions, so PCA- and LDA-style methods carry over directly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Interactive ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Try it</span>
+        <h2>Same budget, sharper picture</h2>
+        <p>An inflatable boat was rendered from 128 angles around a full turn. Every other image is used for training. Both methods learn a subspace from them, then rebuild views they never saw, using the same number of components <em>k</em>. Drag the slider down and compare.</p>
+      </div>
+      <div class="figure-card">
+        <div class="controls">
+          <label for="kslider" style="font-weight:600; font-size:0.9rem; color: var(--ink);">Components <span id="kval" style="font-family:'Newsreader',serif; font-size:1.2rem;">4</span></label>
+          <input type="range" id="kslider" min="1" max="12" value="4" aria-label="Number of components" style="flex:1; min-width: 180px; accent-color: var(--teal);">
+          <button class="chip ghost" id="rplay" aria-label="Pause rotation">Pause</button>
+        </div>
+        <canvas id="recon" aria-label="A held-out view of a rotating object, its reconstruction from k t-SVD components and from k matrix PCA components, with reconstruction error for each and error versus k"></canvas>
+        <div class="readouts">
+          <div><b id="eT">–</b>t-SVD reconstruction error</div>
+          <div><b id="eP">–</b>matrix PCA reconstruction error</div>
+          <div><b id="eR">–</b>error ratio (PCA ÷ t-SVD)</div>
+        </div>
+        <p class="fig-caption">Live computation in your browser on real data: 128 views of an inflatable boat, one every 2.8125° around a full circle, rendered in Blender by Randy Hoover during his Ph.D. and downsampled here to 48 × 48. Every other view (64 images) trains both models; the 64 in between are held out. Matrix PCA flattens each image into a 2,304-vector; the t-SVD keeps each image as a 48 × 48 slice of a tensor and uses a DCT-based t-product.  Both bases store the same number of values (<em>k</em> × 2,304); the t-SVD earns its sharper result by keeping one set of <em>k</em> coefficients per image column instead of <em>k</em> for the whole image, which preserves how neighboring pixels relate. This mirrors the boat-reconstruction comparison in the project proposal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">What came out of it</span>
+        <h2>A family of tensor learning methods</h2>
+        <p>Led by Ph.D. student Cagri Ozdemir, the project rebuilt the core subspace-learning methods on the t-product and tested them on faces, objects, handwritten digits and video.</p>
+      </div>
+      <div class="pillars two">
+        <div class="pillar">
+          <span class="tagline">Tensor PCA · 2DTPCA</span>
+          <h3>Compress in both directions</h3>
+          <p>Two-directional tensor PCA computes low-dimensional projections for the row space and then the column space of image data. It beat Tensor PCA, HOSVD, MPCA, 2DPCA and (2D)²PCA in classification accuracy on all four benchmarks tested (ORL, Extended Yale-B, COIL-100 and MNIST).</p>
+        </div>
+        <div class="pillar">
+          <span class="tagline">Fast t-SVD</span>
+          <h3>Same subspace, a fraction of the time</h3>
+          <p>Neighboring images are highly correlated, so their low-frequency content carries most of the information. Computing the t-SVD from those low-resolution harmonics (via FFT or wavelets) recovers nearly the same subspace in a fraction of the time.</p>
+          <div class="stat-row two" style="margin-top: 14px;"><div class="stat"><b>87–330×</b><span class="label">faster across Yale-B, COIL-100 and MNIST</span></div><div class="stat"><b>0.04&nbsp;s</b><span class="label">vs 13.5&nbsp;s on Extended Yale-B (wavelet)</span></div></div>
+        </div>
+        <div class="pillar">
+          <span class="tagline">Multilinear discriminant analysis</span>
+          <h3>Separate classes, not just compress</h3>
+          <p>Discriminant analysis via the tensor eigendecomposition (t-eig), extended to two-directional and complex variants and to order-<em>n</em> tensors (HOMLDA). Tested on faces (FEI, ORL), objects (COIL-100), digits and human actions (Cambridge Hand-Gesture, UTD-MHAD).</p>
+        </div>
+        <div class="pillar">
+          <span class="tagline">Grassmann manifolds</span>
+          <h3>Videos as points on a curved space</h3>
+          <p>Each video becomes a tensor; its t-SVD gives orthogonal subspaces that live on a Grassmann manifold, and classification uses geodesic distance between them. With a wavelet-based t-SVD, average accuracy on Cambridge hand gestures was about 93.6%, versus about 91.7% for the HOSVD approach.</p>
+        </div>
+      </div>
+      <div class="compare" style="margin-top: 22px; grid-template-columns: 1fr;">
+        <div class="now"><h3>Choosing the transform</h3><p style="font-size:0.94rem; margin:0;">A recurring finding: the t-product doesn't have to use the Fourier transform. Any invertible linear transform works, and the discrete cosine and wavelet transforms often match or beat the FFT while avoiding complex arithmetic. That idea carries straight into the lab's tensor time-series and t-SINDy work.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Legacy ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Where it led</span>
+        <h2>The foundation for what came next</h2>
+        <p>The tensor algebra developed here runs through the lab's later projects. See the <a href="../research.html">research map</a> for how they connect.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Time series</span><h3><a href="../research.html#p-ttf">Temporal tensor factorization</a> &amp; <a href="../research.html#p-graph">graph forecasting</a></h3><p>Tensor autoregression and low-rank factorization for forecasting video, networks and sensor grids.</p></div>
+        <div class="pillar"><span class="tagline">Networks</span><h3><a href="../research.html#p-tsgcn">TSGCN</a></h3><p>Hierarchical graph representation learning that assembles multi-scale embeddings into a tensor.</p></div>
+        <div class="pillar"><span class="tagline">Dynamics</span><h3><a href="tensor-sindy.html">Tensor SINDy</a></h3><p>Sparse identification of nonlinear dynamics built on the transform-based t-product (NSF, 2026).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Publications ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Publications</span>
+        <h2>Selected papers</h2>
+      </div>
+      <ul class="pub-list">
+        <li>C. Ozdemir, R. C. Hoover, K. Caudle and K. Braman, &ldquo;Tensor Discriminant Analysis on Grassmann Manifold with Application to Video Based Human Action Recognition,&rdquo; <span class="venue">International Journal of Machine Learning and Cybernetics</span>, 2024.</li>
+        <li>C. Ozdemir, R. C. Hoover, K. Caudle and K. Braman, &ldquo;High-Order Multilinear Discriminant Analysis via Order-n Tensor Eigendecomposition,&rdquo; <span class="venue">arXiv</span>, 2022/2024.</li>
+        <li>C. Ozdemir, R. C. Hoover, K. Caudle and K. Braman, &ldquo;Kernelization of Tensor Discriminant Analysis with Application to Image Recognition,&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2022.</li>
+        <li>C. Ozdemir, R. C. Hoover and K. Caudle, &ldquo;2DTPCA: A New Framework for Multilinear Principal Component Analysis,&rdquo; <span class="venue">IEEE International Conference on Image Processing (ICIP)</span>, 2021.</li>
+        <li>C. Ozdemir, R. C. Hoover and K. Caudle, &ldquo;Fast Tensor Singular Value Decomposition Using the Low-Resolution Features of Tensors,&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2021.</li>
+      </ul>
+      <p style="margin-top: 14px; font-size: 0.92rem;">More on the <a href="../publications.html">Publications</a> page.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Dr. Randy C. Hoover · Department of Electrical Engineering &amp; Computer Science · South Dakota Mines</div>
+    <div><a href="mailto:Randy.Hoover@sdsmt.edu">Randy.Hoover@sdsmt.edu</a></div>
+  </div>
+</footer>
+
+<script>
+/* Live PCA vs t-SVD (DCT-based t-product) reconstruction of held-out views of a real S1 image ring (Blender renders). */
+const SPRITE = '../assets/img/projects/boat-s1-48.png', N = 48, NV = 128;
+const spriteImg = new Image();
+spriteImg.onload = () => runRecon(spriteImg);
+spriteImg.src = SPRITE;
+function runRecon(spr) {
+  const NTR = NV / 2, NTE = NV / 2;
+  const cv = document.getElementById('recon'), ctx = cv.getContext('2d');
+  const INK = '#1b2320', SOFT = '#5b6960', FAINT = '#8b968f', LINE = '#dbe0da', TEAL = '#1f6f6b', OCHRE = '#a67c2e';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- unpack the 16 x 8 sprite of 128 views (2.8125 deg apart) ----------
+  const sc = document.createElement('canvas'); sc.width = spr.width; sc.height = spr.height;
+  const sg = sc.getContext('2d', { willReadFrequently: true }); sg.drawImage(spr, 0, 0);
+  const all = sg.getImageData(0, 0, spr.width, spr.height).data;
+  const view = i => { const img = new Float64Array(N * N), ox = (i % 16) * N, oy = Math.floor(i / 16) * N;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) img[r * N + c] = all[((oy + r) * spr.width + ox + c) * 4] / 255; return img; };
+  const train = Array.from({ length: NTR }, (_, i) => view(2 * i));      // even views: training (5.625 deg apart)
+  const test = Array.from({ length: NTE }, (_, i) => view(2 * i + 1));   // odd views: held out, halfway between
+  const mean = new Float64Array(N * N); train.forEach(x => x.forEach((v, i) => mean[i] += v / NTR));
+
+  // ---------- linear algebra helpers ----------
+  function jacobiEig(A) { const n = A.length, a = A.map(r => Float64Array.from(r)), V = Array.from({ length: n }, (_, i) => { const r = new Float64Array(n); r[i] = 1; return r; });
+    for (let sweep = 0; sweep < 60; sweep++) { let off = 0; for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += a[p][q] * a[p][q]; if (off < 1e-18) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { if (Math.abs(a[p][q]) < 1e-14) continue;
+        const th = (a[q][q] - a[p][p]) / (2 * a[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (let k = 0; k < n; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
+        for (let k = 0; k < n; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
+        for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; } } }
+    const vals = a.map((r, i) => r[i]), idx = vals.map((_, i) => i).sort((i, j) => vals[j] - vals[i]);
+    return { vals: idx.map(i => vals[i]), vecs: idx.map(i => V.map(r => r[i])) }; } // vecs[k] = k-th eigenvector
+
+  // ---------- matrix PCA (flattened) via Gram matrix ----------
+  const Xc = train.map(x => x.map((v, i) => v - mean[i]));
+  const Gm = Xc.map(a => Xc.map(b => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }));
+  const { vals: gv, vecs: gV } = jacobiEig(Gm);
+  const PC = gV.map((v, k) => { const u = new Float64Array(N * N); for (let j = 0; j < NTR; j++) for (let i = 0; i < N * N; i++) u[i] += v[j] * Xc[j][i]; const nr = Math.hypot(...u) || 1; return u.map(x => x / nr); });
+  function pcaRecon(x, k) { const y = Float64Array.from(mean); const xc = x.map((v, i) => v - mean[i]);
+    for (let c = 0; c < k; c++) { let a = 0; const u = PC[c]; for (let i = 0; i < xc.length; i++) a += u[i] * xc[i]; for (let i = 0; i < y.length; i++) y[i] += a * u[i]; } return y; }
+
+  // ---------- t-SVD with a DCT-based t-product: image = row × (tube = columns) ----------
+  const D = Array.from({ length: N }, (_, k) => Array.from({ length: N }, (_, n) => Math.sqrt((k ? 2 : 1) / N) * Math.cos(Math.PI * (n + 0.5) * k / N)));
+  const dctRows = img => { const out = new Float64Array(N * N); for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) { let s = 0; for (let n = 0; n < N; n++) s += D[k][n] * img[r * N + n]; out[r * N + k] = s; } return out; };
+  const idctRows = h => { const out = new Float64Array(N * N); for (let r = 0; r < N; r++) for (let n = 0; n < N; n++) { let s = 0; for (let k = 0; k < N; k++) s += D[k][n] * h[r * N + k]; out[r * N + n] = s; } return out; };
+  const Th = Xc.map(dctRows); // transform-domain samples; frontal slice j = column j of each
+  const U = []; // U[j] = left singular vectors (eigvecs of slice j's Gram), each length N
+  for (let j = 0; j < N; j++) { const C = Array.from({ length: N }, () => new Float64Array(N));
+    for (const h of Th) for (let a = 0; a < N; a++) { const va = h[a * N + j]; if (!va) continue; for (let b = 0; b < N; b++) C[a][b] += va * h[b * N + j]; }
+    U.push(jacobiEig(C).vecs); }
+  function tsvdRecon(x, k) { const h = dctRows(x.map((v, i) => v - mean[i])), r = new Float64Array(N * N);
+    for (let j = 0; j < N; j++) for (let c = 0; c < k; c++) { const u = U[j][c]; let a = 0; for (let i = 0; i < N; i++) a += u[i] * h[i * N + j]; for (let i = 0; i < N; i++) r[i * N + j] += a * u[i]; }
+    const y = idctRows(r); return y.map((v, i) => v + mean[i]); }
+
+  const relErr = (x, y) => { let n = 0, d = 0; for (let i = 0; i < x.length; i++) { n += x[i] * x[i]; d += (x[i] - y[i]) ** 2; } return Math.sqrt(d / n); };
+  // error vs k averaged over all held-out views
+  const KMAX = 12, curve = { t: [], p: [] };
+  for (let k = 1; k <= KMAX; k++) { let et = 0, ep = 0; for (const x of test) { et += relErr(x, tsvdRecon(x, k)); ep += relErr(x, pcaRecon(x, k)); } curve.t.push(et / NTE); curve.p.push(ep / NTE); }
+
+  // ---------- drawing ----------
+  const slider = document.getElementById('kslider'), kval = document.getElementById('kval');
+  let k = +slider.value, vi = 0, playing = !reduce, acc = 0, last = 0, W = 0, mobile = false, LW, LH;
+  const tile = document.createElement('canvas'); tile.width = tile.height = N; const tg = tile.getContext('2d'); const tid = tg.createImageData(N, N);
+  function drawImg(img, x, y, s) { for (let i = 0; i < N * N; i++) { const v = Math.max(0, Math.min(255, Math.round(img[i] * 255))); tid.data[i * 4] = tid.data[i * 4 + 1] = tid.data[i * 4 + 2] = v; tid.data[i * 4 + 3] = 255; }
+    tg.putImageData(tid, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(tile, x, y, s, s); ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, s + 1, s + 1); }
+  const font = (px, w = 500) => `${w} ${px}px "Public Sans", sans-serif`;
+  function label(t, x, y, o = {}) { ctx.font = o.font || font(12); ctx.fillStyle = o.color || SOFT; ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); }
+  function resize() { const dpr = window.devicePixelRatio || 1; W = cv.clientWidth; mobile = W < 700; LW = mobile ? 420 : 1000; LH = mobile ? 520 : 290; const s = W / LW;
+    cv.style.height = (LH * s) + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(LH * s * dpr); ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); draw(); }
+  function draw() {
+    if (!W) return; ctx.clearRect(0, 0, LW, LH);
+    const x = test[vi], rt = tsvdRecon(x, k), rp = pcaRecon(x, k), et = relErr(x, rt), ep = relErr(x, rp);
+    const s = mobile ? 124 : 168, gap = mobile ? 10 : 22, x0 = 0, y0 = 26;
+    const items = [[x, 'Held-out view', INK, `angle ${((vi * 2 + 1) * 360 / NV).toFixed(1)}°`], [rt, `t-SVD, k = ${k}`, TEAL, `error ${(et * 100).toFixed(1)}%`], [rp, `Matrix PCA, k = ${k}`, OCHRE, `error ${(ep * 100).toFixed(1)}%`]];
+    items.forEach(([img, t, c, sub], i) => { const xx = x0 + i * (s + gap); label(t, xx, 12, { font: font(12.5, 700), color: c }); drawImg(img, xx, y0, s); label(sub, xx, y0 + s + 14, { font: font(11.5, 600), color: i ? c : SOFT }); });
+    // error-vs-k plot
+    const P = mobile ? { x: 0, y: y0 + s + 46, w: LW, h: LH - (y0 + s + 46) - 6 } : { x: 3 * (s + gap) + 30, y: 10, w: LW - (3 * (s + gap) + 30), h: LH - 20 };
+    const pl = { l: 36, r: 10, t: 22, b: 26 }, X = kk => P.x + pl.l + (kk - 1) / (KMAX - 1) * (P.w - pl.l - pl.r);
+    const ymax = Math.max(...curve.p, ...curve.t) * 1.05, Y = v => P.y + P.h - pl.b - v / ymax * (P.h - pl.t - pl.b);
+    label('Average error on all held-out views', P.x, P.y + 6, { font: font(12, 700), color: INK });
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1; [0, 0.1, 0.2, 0.3, 0.4, 0.5].filter(v => v <= ymax).forEach(v => { ctx.beginPath(); ctx.moveTo(X(1), Y(v)); ctx.lineTo(X(KMAX), Y(v)); ctx.stroke(); label((v * 100).toFixed(0) + '%', X(1) - 6, Y(v), { font: font(10), color: FAINT, align: 'right' }); });
+    [1, 4, 8, 12].forEach(kk => label(String(kk), X(kk), P.y + P.h - pl.b + 12, { font: font(10), color: FAINT, align: 'center' }));
+    label('components k', X(KMAX), P.y + P.h - 4, { font: font(10), color: FAINT, align: 'right' });
+    [[curve.p, OCHRE, 'matrix PCA'], [curve.t, TEAL, 't-SVD']].forEach(([cvv, c, nm]) => { ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.beginPath(); cvv.forEach((v, i) => { const px = X(i + 1), py = Y(v); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.stroke();
+      label(nm, X(KMAX) - 2, Y(cvv[cvv.length - 1]) - 10, { font: font(11, 700), color: c, align: 'right' }); });
+    ctx.strokeStyle = INK; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(k), Y(0)); ctx.lineTo(X(k), Y(ymax)); ctx.stroke(); ctx.setLineDash([]);
+    [[curve.t, TEAL], [curve.p, OCHRE]].forEach(([cvv, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(k), Y(cvv[k - 1]), 4, 0, 7); ctx.fill(); });
+    document.getElementById('eT').textContent = (et * 100).toFixed(1) + '%'; document.getElementById('eP').textContent = (ep * 100).toFixed(1) + '%'; document.getElementById('eR').textContent = et < 0.005 ? '—' : (ep / et).toFixed(1) + '×';
+  }
+  function frame(now) { const dt = last ? (now - last) / 1000 : 0; last = now; if (playing) { acc += dt; if (acc > 0.18) { acc = 0; vi = (vi + 1) % NTE; draw(); } } requestAnimationFrame(frame); }
+  slider.addEventListener('input', () => { k = +slider.value; kval.textContent = k; draw(); });
+  const pb = document.getElementById('rplay'); const setLabel = () => { pb.textContent = playing ? 'Pause' : 'Rotate'; pb.setAttribute('aria-label', playing ? 'Pause rotation' : 'Rotate object'); };
+  pb.addEventListener('click', () => { playing = !playing; setLabel(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting && playing) { playing = false; cv.dataset.auto = '1'; setLabel(); } else if (en.isIntersecting && cv.dataset.auto) { delete cv.dataset.auto; playing = true; setLabel(); } }), { threshold: 0.15 }).observe(cv);
+  window.addEventListener('resize', resize); resize(); setLabel(); requestAnimationFrame(frame);
+}
+</script>
+
+</body>
+</html>
