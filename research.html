@@ -315,8 +315,8 @@
   ];
   // lane, col (left→right), row (within lane); parents = grew out of; shares = shares methods with (dashed)
   const PROJECTS = [
-    { id: 'armor',    short: 'AI-guided armor design',        tags: ['U.S. Army ERDC–CRREL', 'SD-ARMOR'], mapTags: ['Army ERDC–CRREL', 'SD-ARMOR'], sp: 'army',  status: 'active',    lane: 'armor', col: 0, row: 0, parents: [] },
-    { id: 'adaptive', short: 'Adaptive surrogates',           tags: ['SD-ARMOR'],                  sp: 'armor', status: 'active',    lane: 'armor', col: 2, row: 0, parents: [], shares: ['tsindy'] },
+    { id: 'armor',    short: 'AI-guided armor design',        tags: ['U.S. Army ERDC–CRREL', 'SD-ARMOR'], mapTags: ['Army CRREL', 'SD-ARMOR Pillar 1: Build'], sp: 'army',  status: 'active',    lane: 'armor', col: 0, row: 0, parents: [] },
+    { id: 'adaptive', short: 'Adaptive surrogates',           tags: ['SD-ARMOR'], mapTags: ['SD-ARMOR Pillar 2: Protect'], sp: 'armor', status: 'active',    lane: 'armor', col: 2, row: 0, parents: [], shares: ['tsindy'] },
     { id: 'msl',      short: 'Multilinear subspace learning', tags: ['NSF #2007367'],              sp: 'nsf',   status: 'completed', lane: 'dyn',   col: 0, row: 0, parents: [] },
     { id: 'ttf',      short: 'Temporal tensor factorization', tags: ['NSWC Dahlgren', 'NSF NRT'],  sp: 'nswc',  status: 'completed', lane: 'dyn',   col: 1, row: 0, parents: ['msl'] },
     { id: 'soil',     short: 'Soil moisture retrieval',       tags: ['NASA'],                      sp: 'nasa',  status: 'active',    lane: 'dyn',   col: 2, row: 0, parents: ['ttf'] },
@@ -344,7 +344,7 @@
 
   // ---- map ----
   const svg = document.getElementById('lineage'), NS = 'http://www.w3.org/2000/svg';
-  const LABW = 200, NW = 214, NH = 50, STEP = 262, ROWH = 66, LPAD = 18, VW = LABW + 3 * STEP + NW - STEP + STEP + 20;
+  const LABW = 200, NW = 228, NH = 50, STEP = 262, ROWH = 66, LPAD = 18, VW = LABW + 3 * STEP + NW - STEP + STEP + 20;
   const colX = c => LABW + 10 + c * STEP;
   let y = 8; const laneY = {};
   for (const L of LANES) { const rows = Math.max(1, ...PROJECTS.filter(p => p.lane === L.id).map(p => p.row + 1)); laneY[L.id] = { y, h: rows * ROWH - (ROWH - NH) + 2 * LPAD }; y += laneY[L.id].h + 10; }
