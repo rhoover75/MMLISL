@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temporal Tensor Factorization — Randy C. Hoover</title>
+<meta name="description" content="MMLIS-L research funded by NSWC Dahlgren and NSF: temporal tensor factorization forecasts incomplete multilinear time series by combining low-rank tensor factorization with transform-based tensor autoregression.">
+<link rel="icon" href="../assets/img/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=9">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/mmlis-logo.png" alt="MMLIS Lab" class="brand-mark"> <small>Randy&nbsp;C.&nbsp;Hoover</small></a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../research.html" class="active">Research</a></li>
+        <li><a href="../people.html">People</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding: 36px 0 52px;">
+  <svg class="hero-lines" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 5 Q220 -2 460 4 T980 1 T1260 6" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 10.5 Q230 5 470 10 T990 6.5 T1260 11" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+    <path d="M-40 16 Q240 10 480 15 T1000 12 T1260 17" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 21.5 Q250 15 490 21 T1010 17 T1260 22" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+  </svg>
+  <div class="wrap" style="grid-template-columns: 1fr; grid-template-areas: none;">
+    <div>
+      <a class="crumb" href="../research.html">All research</a><br>
+      <span class="hero-eyebrow">Research project · U.S. Navy &amp; National Science Foundation · Completed</span>
+      <h1 style="max-width: 30ch;">Temporal Tensor Factorization</h1>
+      <p class="role" style="max-width: 64ch;">Real-world time series are rarely complete. Sensors drop out, records go missing, and the observations themselves are grids, networks or images rather than single numbers. Temporal tensor factorization (TTF) forecasts this kind of data directly: it fills the gaps with a low-rank tensor model and forecasts in the compact latent space that model produces.</p>
+      <div class="sponsor-strip">
+        <div><span class="tagline">Funded by</span><strong>Naval Surface Warfare Center, Dahlgren Division</strong><br>through the Naval Engineering Education Consortium (N00174‑19‑1‑0014)</div>
+        <div><span class="tagline">Also funded by</span><strong>National Science Foundation</strong><br>NRT #1828462 (2018–2024) · RI #2007367</div>
+        <div><span class="tagline">Team</span><strong>Ph.D.: Jackson Cates (lead)</strong><br>Randy C. Hoover · Kyle Caudle (Mathematics) · Dave Marchette (NSWC Dahlgren) · Karissa Schipke (M.S.)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ===== Idea ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The idea</span>
+        <h2>Forecast through the gaps</h2>
+        <p class="lede">Classical forecasting assumes complete, vector-valued data. Multilinear data breaks both assumptions at once.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Matrix factorization (TMF, TRMF)</span><h3>Handles gaps, loses structure</h3><p>Low-rank matrix factorization fills missing values and forecasts a latent series, but each observation must first be flattened into a vector, which discards its spatial layout.</p></div>
+        <div class="pillar"><span class="tagline">Tensor autoregression (L‑TAR)</span><h3>Keeps structure, breaks on gaps</h3><p>The lab's earlier L‑TAR model forecasts tensor-valued observations in their natural form, but it needs complete data; missing entries have to be filled in crudely beforehand.</p></div>
+        <div class="pillar"><span class="tagline">Temporal tensor factorization</span><h3>Both at once</h3><p>TTF factors the incomplete tensor time series into two low-rank tensors, 𝒴 ≈ 𝒲 • 𝒳. The latent series 𝒳 has no gaps and far fewer dimensions, so L‑TAR forecasts it cleanly.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== How ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">How it works</span>
+        <h2>Factor, forecast, map back</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Factor around the gaps</h3><p>Fit 𝒴 ≈ 𝒲 • 𝒳 using only the observed entries. 𝒲 captures spatial patterns; 𝒳 is a short list of latent signals over time. Training scales linearly with the length of the series.</p></li>
+        <li><h3>Forecast the latent series</h3><p>A transform-based tensor autoregression (L‑TAR) predicts the next values of 𝒳. Lagged differencing handles daily and weekly seasonality.</p></li>
+        <li><h3>Map back and roll forward</h3><p>Multiplying the latent forecast by 𝒲 returns a full forecast in the original space. As each new (partial) observation arrives, a rolling update refreshes the latent state without retraining.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== Interactive ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Try it</span>
+        <h2>Three days ahead, with holes in the data</h2>
+        <p>Hourly energy demand for 10 regions across four sectors forms a tensor time series: each hour is a 10 × 4 grid. Both models train on 18 days with entries knocked out at random, then forecast the next 3 days. Raise the missing fraction and watch which forecast holds up. Click a row of the grid to follow a different region.</p>
+      </div>
+      <div class="figure-card">
+        <div class="controls">
+          <button class="chip" data-mode="rolling" aria-pressed="true">One-step (rolling)</button>
+          <button class="chip" data-mode="multi" aria-pressed="false">Multi-step (3 days)</button>
+          <label for="miss" style="font-weight:600; font-size:0.9rem; color: var(--ink); margin-left: 6px;">Missing <span id="missval" style="font-family:'Newsreader',serif; font-size:1.15rem;">20%</span></label>
+          <input type="range" id="miss" min="0" max="50" step="10" value="20" aria-label="Fraction of missing entries" style="width: 150px; accent-color: var(--teal);">
+          <button class="chip ghost" id="tplay" aria-label="Pause">Pause</button>
+        </div>
+        <canvas id="ttfcv" aria-label="Energy demand grid for the current hour with missing entries, the TTF forecast grid, forecast lines for four sectors of the selected region comparing truth, TTF and L-TAR, and the latent time series"></canvas>
+        <div class="readouts">
+          <div><b id="rT">–</b>TTF forecast error</div>
+          <div><b id="rL">–</b>L‑TAR forecast error (gaps mean-filled)</div>
+          <div><b id="rC">–</b>TTF gap-filling error on training data</div>
+        </div>
+        <p class="fig-caption">Live computation in your browser on simulated data shaped like the paper's JERICHO‑E energy benchmark: daily and weekly cycles that differ by sector, region-to-region timing offsets, slow drift and noise. TTF uses rank 4, a discrete-cosine t-product across sectors and lags of 1, 2, 24 and 168 hours; L‑TAR uses the same lags on the raw series with missing entries replaced by their averages. Errors are relative (‖truth − forecast‖ / ‖truth‖) over all regions and the full 3-day window. The fit here is a simplified alternating least-squares version of the method in the paper.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Results</span>
+        <h2>Lowest error on seven of eight benchmarks</h2>
+        <p>Relative forecast error with 20% of entries missing, from the ICMLA 2024 paper. TTF was compared with matrix-factorization methods (TMF, TRMF, NoTMF) and with L‑TAR across energy use, sea-surface temperature, video and a dynamic taxi-trip network. Lower is better.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="cmp-table">
+          <thead><tr><th>Dataset</th><th>Horizon</th><th>TTF</th><th>TMF</th><th>TRMF</th><th>NoTMF</th><th>L‑TAR</th></tr></thead>
+          <tbody>
+            <tr><td>JERICHO‑E energy use</td><td>Single-step</td><td><strong>0.101</strong></td><td>0.654</td><td>0.610</td><td>0.424</td><td>0.357</td></tr>
+            <tr><td>Sea-surface temperature</td><td>Single-step</td><td><strong>0.128</strong></td><td>0.253</td><td>0.206</td><td>0.187</td><td>0.144</td></tr>
+            <tr><td>MovingMNIST video</td><td>Single-step</td><td><strong>0.107</strong></td><td>0.221</td><td>0.157</td><td>0.198</td><td>0.216</td></tr>
+            <tr><td>NYC taxi trips (graph)</td><td>Single-step</td><td><strong>0.221</strong></td><td>0.386</td><td>0.314</td><td>0.289</td><td>0.247</td></tr>
+            <tr><td>JERICHO‑E energy use</td><td>Multi-step</td><td><strong>0.286</strong></td><td>0.945</td><td>0.913</td><td>0.549</td><td>0.684</td></tr>
+            <tr><td>Sea-surface temperature</td><td>Multi-step</td><td><strong>0.194</strong></td><td>0.291</td><td>0.292</td><td>0.207</td><td>0.291</td></tr>
+            <tr><td>MovingMNIST video</td><td>Multi-step</td><td><strong>0.170</strong></td><td>0.376</td><td>0.360</td><td>0.312</td><td>0.235</td></tr>
+            <tr><td>NYC taxi trips (graph)</td><td>Multi-step</td><td>0.382</td><td>0.519</td><td>0.428</td><td>0.323</td><td><strong>0.319</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Lineage ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Connections</span>
+        <h2>Where it sits in the lab's work</h2>
+        <p>See the <a href="../research.html">research map</a> for how these projects connect.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Built on</span><h3><a href="subspace-learning.html">Multilinear subspace learning</a></h3><p>The transform-based t-product algebra and low-rank tensor tools developed under NSF #2007367.</p></div>
+        <div class="pillar"><span class="tagline">Alongside</span><h3><a href="../research.html#p-graph">Graph forecasting</a> &amp; <a href="../research.html#p-tsgcn">TSGCN</a></h3><p>Jackson Cates's companion work on forecasting and learning representations of dynamic networks.</p></div>
+        <div class="pillar"><span class="tagline">Led to</span><h3><a href="soil-moisture.html">Soil moisture retrieval</a></h3><p>Low-rank tensor completion of gappy, multi-satellite observations for NASA, the same idea applied to fields seen from orbit.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Publications ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Publications</span>
+        <h2>Selected papers</h2>
+      </div>
+      <ul class="pub-list">
+        <li>J. Cates, R. C. Hoover, K. Caudle and D. Marchette, &ldquo;Temporal Tensor Factorization: A Framework for Low-Rank Multilinear Time-Series Forecasting,&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2024.</li>
+        <li>J. Cates, C. Ozdemir, R. C. Hoover, K. Caudle, K. Braman and D. Marchette, &ldquo;Forecasting Multi-Linear Data via Transform-Based Tensor Autoregression,&rdquo; <span class="venue">arXiv</span>, 2024.</li>
+        <li>J. Cates, C. Ozdemir, R. C. Hoover, K. Caudle and K. Braman, &ldquo;Anomaly Detection from Multilinear Observations via Time-Series Analysis and 3DTPCA,&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2022.</li>
+        <li>J. Cates, R. C. Hoover, K. Caudle, R. Kopp and C. Ozdemir, &ldquo;Transform-Based Tensor Auto Regression for Multilinear Time Series Forecasting,&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2021.</li>
+      </ul>
+      <p style="margin-top: 14px; font-size: 0.92rem;">More on the <a href="../publications.html">Publications</a> page.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Dr. Randy C. Hoover · Department of Electrical Engineering &amp; Computer Science · South Dakota Mines</div>
+    <div><a href="mailto:Randy.Hoover@sdsmt.edu">Randy.Hoover@sdsmt.edu</a></div>
+  </div>
+</footer>
+
+<script>
+// TTF demo core on simulated regional energy use: Y ∈ R^{L×T×M} (regions × hours × sectors), 20% missing.
+// TTF: EM-style low-rank t-product factorization (DCT along sectors) + seasonal L-TAR on the latent series.
+// Baseline: L-TAR on the raw series with missing entries mean-filled (as in the paper's comparison).
+(function (root) {
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(rnd) { let u = 0, v = 0; while (!u) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  const SECTORS = ['Residential', 'Industry', 'Commerce', 'Mobility'];
+  // hourly profile for each sector (h = 0..23), weekday/weekend
+  function profile(s, h, weekend) {
+    const g = (mu, sd) => Math.exp(-0.5 * ((h - mu) / sd) ** 2);
+    if (s === 0) return 0.45 + 0.55 * g(7.5, 1.3) + 0.9 * g(19, 2.2) + (weekend ? 0.25 * g(12, 3) : 0);
+    if (s === 1) return weekend ? 0.55 + 0.08 * g(12, 4) : 0.5 + 0.75 * (h >= 6 && h <= 21 ? 1 : 0.15) * (0.85 + 0.15 * g(13, 4));
+    if (s === 2) return 0.25 + (weekend ? 0.35 : 0.95) * g(13, 3.5);
+    return 0.15 + (weekend ? 0.35 * g(14, 3.5) : 0.8 * g(8, 1.2) + 0.7 * g(17.5, 1.5));
+  }
+  function makeData(L, T, seed) {
+    const rnd = mulberry(seed), M = SECTORS.length;
+    const scale = Array.from({ length: L }, () => Array.from({ length: M }, () => 0.5 + rnd()));
+    const shift = Array.from({ length: L }, () => (rnd() - 0.5) * 1.6); // hours: east/west timing
+    const Y = []; let drift = Array.from({ length: L }, () => 0);
+    for (let t = 0; t < T; t++) {
+      const day = Math.floor(t / 24), weekend = day % 7 >= 5, f = new Float64Array(L * M);
+      for (let l = 0; l < L; l++) { drift[l] = 0.97 * drift[l] + 0.02 * gauss(rnd); for (let s = 0; s < M; s++) f[l * M + s] = scale[l][s] * profile(s, ((t % 24) + shift[l] + 24) % 24, weekend) * (1 + drift[l]) + 0.03 * gauss(rnd); }
+      Y.push(f);
+    }
+    return Y;
+  }
+  function dctMat(n) { return Array.from({ length: n }, (_, k) => Float64Array.from({ length: n }, (_, j) => Math.sqrt((k ? 2 : 1) / n) * Math.cos(Math.PI * (j + 0.5) * k / n))); }
+  function solveSPD(A, B) {
+    const n = A.length, L = A.map(r => Float64Array.from(r));
+    for (let j = 0; j < n; j++) { let s = L[j][j]; for (let k = 0; k < j; k++) s -= L[j][k] * L[j][k]; L[j][j] = Math.sqrt(Math.max(s, 1e-12)); for (let i = j + 1; i < n; i++) { let t = L[i][j]; for (let k = 0; k < j; k++) t -= L[i][k] * L[j][k]; L[i][j] = t / L[j][j]; } }
+    const m = B[0].length, X = B.map(r => Float64Array.from(r));
+    for (let c = 0; c < m; c++) { for (let i = 0; i < n; i++) { let s = X[i][c]; for (let k = 0; k < i; k++) s -= L[i][k] * X[k][c]; X[i][c] = s / L[i][i]; } for (let i = n - 1; i >= 0; i--) { let s = X[i][c]; for (let k = i + 1; k < n; k++) s -= L[k][i] * X[k][c]; X[i][c] = s / L[i][i]; } }
+    return X;
+  }
+  // per-slice VAR with arbitrary lag set; series: Array over slices of Array over t of Float64Array(r)
+  function fitVAR(series, lags, ridge = 1e-3) {
+    const P = Math.max(...lags);
+    return series.map(S => { const r = S[0].length, q = r * lags.length, G = Array.from({ length: q }, (_, u) => Float64Array.from({ length: q }, (_, v) => u === v ? ridge : 0)), B = Array.from({ length: q }, () => new Float64Array(r));
+      for (let t = P; t < S.length; t++) { const z = new Float64Array(q); lags.forEach((lg, i) => { for (let u = 0; u < r; u++) z[i * r + u] = S[t - lg][u]; }); for (let u = 0; u < q; u++) { if (!z[u]) continue; for (let v = 0; v < q; v++) G[u][v] += z[u] * z[v]; for (let v = 0; v < r; v++) B[u][v] += z[u] * S[t][v]; } }
+      return solveSPD(G, B); });
+  }
+  function varStep(A, hist, lags) { const r = hist[0].length, out = new Float64Array(r); lags.forEach((lg, i) => { const x = hist[hist.length - lg]; for (let v = 0; v < r; v++) { let s = 0; for (let u = 0; u < r; u++) s += A[i * r + u][v] * x[u]; out[v] += s; } }); return out; }
+
+  // obs: frames (L*M) with missing set to NaN-free values; mask 1=observed
+  function fitTTF(obs, mask, L, M, r, lags, iters = 40, lam = 0.1) {
+    const T = obs.length, D = dctMat(M);
+    const toHat = f => { const h = new Float64Array(L * M); for (let l = 0; l < L; l++) for (let k = 0; k < M; k++) { let s = 0; for (let c = 0; c < M; c++) s += D[k][c] * f[l * M + c]; h[l * M + k] = s; } return h; };
+    const fromHat = h => { const f = new Float64Array(L * M); for (let l = 0; l < L; l++) for (let c = 0; c < M; c++) { let s = 0; for (let k = 0; k < M; k++) s += D[k][c] * h[l * M + k]; f[l * M + c] = s; } return f; };
+    // init fill: per-entry observed mean
+    const mu = new Float64Array(L * M), cnt = new Float64Array(L * M); obs.forEach((f, t) => f.forEach((v, i) => { if (mask[t][i]) { mu[i] += v; cnt[i]++; } })); for (let i = 0; i < L * M; i++) mu[i] /= Math.max(1, cnt[i]);
+    let recon = obs.map(() => mu);
+    const rnd = mulberry(5);
+    const W = Array.from({ length: M }, () => Array.from({ length: L }, () => Float64Array.from({ length: r }, () => rnd() - 0.5)));
+    const X = Array.from({ length: M }, () => Array.from({ length: T }, () => new Float64Array(r)));
+    for (let it = 0; it < iters; it++) {
+      const H = obs.map((f, t) => { const z = new Float64Array(L * M); for (let i = 0; i < L * M; i++) z[i] = mask[t][i] ? f[i] : recon[t][i]; return toHat(z); });
+      for (let j = 0; j < M; j++) {
+        const Wj = W[j];
+        const G = Array.from({ length: r }, (_, u) => Float64Array.from({ length: r }, (_, v) => { let s = u === v ? lam : 0; for (let l = 0; l < L; l++) s += Wj[l][u] * Wj[l][v]; return s; }));
+        const B = Array.from({ length: r }, (_, u) => Float64Array.from({ length: T }, (_, t) => { let s = 0; for (let l = 0; l < L; l++) s += Wj[l][u] * H[t][l * M + j]; return s; }));
+        const Xs = solveSPD(G, B); for (let t = 0; t < T; t++) for (let u = 0; u < r; u++) X[j][t][u] = Xs[u][t];
+        const G2 = Array.from({ length: r }, (_, u) => Float64Array.from({ length: r }, (_, v) => { let s = u === v ? lam : 0; for (let t = 0; t < T; t++) s += X[j][t][u] * X[j][t][v]; return s; }));
+        const B2 = Array.from({ length: r }, (_, u) => Float64Array.from({ length: L }, (_, l) => { let s = 0; for (let t = 0; t < T; t++) s += X[j][t][u] * H[t][l * M + j]; return s; }));
+        const Ws = solveSPD(G2, B2); for (let l = 0; l < L; l++) for (let u = 0; u < r; u++) Wj[l][u] = Ws[u][l];
+      }
+      recon = Array.from({ length: T }, (_, t) => { const h = new Float64Array(L * M); for (let j = 0; j < M; j++) for (let l = 0; l < L; l++) { let s = 0; for (let u = 0; u < r; u++) s += W[j][l][u] * X[j][t][u]; h[l * M + j] = s; } return fromHat(h); });
+    }
+    const A = fitVAR(X, lags);
+    const decode = xs => { const h = new Float64Array(L * M); for (let j = 0; j < M; j++) for (let l = 0; l < L; l++) { let s = 0; for (let u = 0; u < r; u++) s += W[j][l][u] * xs[j][u]; h[l * M + j] = s; } return fromHat(h); };
+    const encode = f => { const h = toHat(f); return W.map((Wj, j) => { const G = Array.from({ length: r }, (_, u) => Float64Array.from({ length: r }, (_, v) => { let s = u === v ? lam : 0; for (let l = 0; l < L; l++) s += Wj[l][u] * Wj[l][v]; return s; })); const B = Array.from({ length: r }, (_, u) => { let s = 0; for (let l = 0; l < L; l++) s += Wj[l][u] * h[l * M + j]; return Float64Array.of(s); }); const x = solveSPD(G, B); return Float64Array.from({ length: r }, (_, u) => x[u][0]); }); };
+    return { W, X, A, recon, decode, encode, lags, L, M, r, T };
+  }
+  // forecast w steps. mode 'rolling': after each step the next (partial) observation arrives; missing filled by the forecast.
+  function forecastTTF(m, testObs, testMask, mode) {
+    const P = Math.max(...m.lags), hist = m.X.map(S => S.slice(S.length - P)), out = []; out.lat = [];
+    for (let h = 0; h < testObs.length; h++) {
+      const xs = hist.map((H, j) => varStep(m.A[j], H, m.lags)), f = m.decode(xs); out.push(f); out.lat.push(xs[0]);
+      let nx = xs; if (mode === 'rolling') { const z = new Float64Array(f.length); for (let i = 0; i < z.length; i++) z[i] = testMask[h][i] ? testObs[h][i] : f[i]; nx = m.encode(z); }
+      hist.forEach((H, j) => { H.push(nx[j]); H.shift(); });
+    }
+    return out;
+  }
+  // baseline: L-TAR on raw frames (transform slices of L×1 per sector-frequency), missing entries filled with entry means
+  function fitLTAR(obs, mask, L, M, lags) {
+    const D = dctMat(M), mu = new Float64Array(L * M), cnt = new Float64Array(L * M); obs.forEach((f, t) => f.forEach((v, i) => { if (mask[t][i]) { mu[i] += v; cnt[i]++; } })); for (let i = 0; i < L * M; i++) mu[i] /= Math.max(1, cnt[i]);
+    const fillF = (f, m, alt) => { const z = new Float64Array(L * M); for (let i = 0; i < L * M; i++) z[i] = m[i] ? f[i] : alt[i]; return z; };
+    const toHat = f => Array.from({ length: M }, (_, k) => Float64Array.from({ length: L }, (_, l) => { let s = 0; for (let c = 0; c < M; c++) s += D[k][c] * f[l * M + c]; return s; }));
+    const fromHat = hs => { const f = new Float64Array(L * M); for (let l = 0; l < L; l++) for (let c = 0; c < M; c++) { let s = 0; for (let k = 0; k < M; k++) s += D[k][c] * hs[k][l]; f[l * M + c] = s; } return f; };
+    const Hs = obs.map((f, t) => toHat(fillF(f, mask[t], mu))), series = Array.from({ length: M }, (_, k) => Hs.map(h => h[k]));
+    return { A: fitVAR(series, lags, 1e-2), series, lags, toHat, fromHat, mu, fillF };
+  }
+  function forecastLTAR(m, testObs, testMask, mode) {
+    const P = Math.max(...m.lags), hist = m.series.map(S => S.slice(S.length - P)), out = [];
+    for (let h = 0; h < testObs.length; h++) {
+      const hs = hist.map((H, k) => varStep(m.A[k], H, m.lags)), f = m.fromHat(hs); out.push(f);
+      const nx = mode === 'rolling' ? m.toHat(m.fillF(testObs[h], testMask[h], m.mu)) : hs;
+      hist.forEach((H, k) => { H.push(nx[k]); H.shift(); });
+    }
+    return out;
+  }
+  function relErr(a, b) { let n = 0, d = 0; for (let i = 0; i < a.length; i++) { n += a[i] * a[i]; d += (a[i] - b[i]) ** 2; } return Math.sqrt(d / n); }
+  root.TTFEnergy = { SECTORS, makeData, fitTTF, forecastTTF, fitLTAR, forecastLTAR, relErr, mulberry };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---------- TTF demo: drawing and interaction ---------- */
+{
+  const E = window.TTFEnergy, L = 10, M = 4, R = 4, LAGS = [1, 2, 24, 168], DAYS = 21, T = 24 * DAYS, NTR = 24 * 18, NTE = T - NTR, HIST = 96;
+  const cv = document.getElementById('ttfcv'), ctx = cv.getContext('2d');
+  const INK = '#1b2320', SOFT = '#5b6960', FAINT = '#8b968f', LINE = '#dbe0da', TEAL = '#1f6f6b', OCHRE = '#a67c2e', GREY = '#9aa39d';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const Y = E.makeData(L, T, 21);
+  const urnd = E.mulberry(9), U = Y.map(() => Float64Array.from({ length: L * M }, () => urnd())); // nested masks as the slider moves
+  let vmax = 0; Y.forEach(f => f.forEach(v => { if (v > vmax) vmax = v; }));
+  let miss = 0.2, mode = 'rolling', region = 0, res = null, cur = 0, hold = 0, playing = !reduce, last = 0, acc = 0, W = 0, mobile = false, LW, LH, rowHit = null;
+
+  function compute() {
+    const K = U.map(u => Uint8Array.from(u, x => x >= miss ? 1 : 0)), O = Y.map((f, t) => f.map((v, i) => K[t][i] ? v : 0));
+    const m = E.fitTTF(O.slice(0, NTR), K.slice(0, NTR), L, M, R, LAGS), b = E.fitLTAR(O.slice(0, NTR), K.slice(0, NTR), L, M, LAGS);
+    const te = O.slice(NTR), tk = K.slice(NTR);
+    const out = { K, recon: m.recon, Xtr: m.X[0], ttf: {}, ltar: {} };
+    for (const md of ['rolling', 'multi']) { out.ttf[md] = E.forecastTTF(m, te, tk, md); out.ltar[md] = E.forecastLTAR(b, te, tk, md); }
+    const err = fc => { let n = 0, d = 0; fc.forEach((f, h) => f.forEach((v, i) => { const y = Y[NTR + h][i]; n += y * y; d += (y - v) ** 2; })); return Math.sqrt(d / n); };
+    out.err = {}; for (const md of ['rolling', 'multi']) out.err[md] = { ttf: err(out.ttf[md]), ltar: err(out.ltar[md]) };
+    let n = 0, d = 0; for (let t = 0; t < NTR; t++) for (let i = 0; i < L * M; i++) { n += Y[t][i] ** 2; d += (Y[t][i] - m.recon[t][i]) ** 2; } out.cerr = Math.sqrt(d / n);
+    res = out; readouts();
+  }
+  function readouts() { const e = res.err[mode]; document.getElementById('rT').textContent = e.ttf.toFixed(3); document.getElementById('rL').textContent = e.ltar.toFixed(3); document.getElementById('rC').textContent = res.cerr.toFixed(3); }
+
+  const font = (px, w = 500) => `${w} ${px}px "Public Sans", sans-serif`;
+  function label(t, x, y, o = {}) { ctx.font = o.font || font(12); ctx.fillStyle = o.color || SOFT; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'middle'; ctx.fillText(t, x, y); }
+  function ramp(v) { const a = Math.max(0, Math.min(1, v / vmax)), c0 = [238, 243, 241], c1 = [18, 63, 60]; return `rgb(${c0.map((c, i) => Math.round(c + (c1[i] - c) * Math.pow(a, 0.85))).join(',')})`; }
+  let hatch = null;
+  function hatchPat() { if (hatch) return hatch; const p = document.createElement('canvas'); p.width = p.height = 6; const g = p.getContext('2d'); g.fillStyle = '#eceee9'; g.fillRect(0, 0, 6, 6); g.strokeStyle = GREY; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 6); g.lineTo(6, 0); g.stroke(); hatch = ctx.createPattern(p, 'repeat'); return hatch; }
+  const SECT = ['Residential', 'Industry', 'Commerce', 'Mobility'], SH = ['Res', 'Ind', 'Com', 'Mob'];
+
+  function grid(x0, y0, cw, ch, vals, mask, title, sub) {
+    label(title, x0, y0 - 40, { font: font(12, 700), color: INK });
+    if (sub) label(sub, x0, y0 - 26, { font: font(10.5), color: FAINT });
+    for (let s = 0; s < M; s++) label(SH[s], x0 + s * cw + cw / 2, y0 - 4, { font: font(9.5, 600), color: FAINT, align: 'center', base: 'bottom' });
+    for (let l = 0; l < L; l++) for (let s = 0; s < M; s++) { const i = l * M + s; ctx.fillStyle = mask && !mask[i] ? hatchPat() : ramp(vals[i]); ctx.fillRect(x0 + s * cw + 0.5, y0 + l * ch + 0.5, cw - 1, ch - 1); }
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.strokeRect(x0 - 0.5, y0 + region * ch - 0.5, M * cw + 1, ch + 1);
+  }
+  function chart(x0, y0, w, h, s) {
+    const i = region * M + s, t0 = NTR - HIST, t1 = T - 1, X = t => x0 + (t - t0) / (t1 - t0) * w;
+    let lo = 1e9, hi = -1e9; for (let t = t0; t <= t1; t++) { lo = Math.min(lo, Y[t][i]); hi = Math.max(hi, Y[t][i]); }
+    const fc = res.ttf[mode], fl = res.ltar[mode]; for (let h2 = 0; h2 < NTE; h2++) { lo = Math.min(lo, fc[h2][i], fl[h2][i]); hi = Math.max(hi, fc[h2][i], fl[h2][i]); }
+    const pad = (hi - lo) * 0.08 + 1e-6; lo -= pad; hi += pad; const Yp = v => y0 + h - (v - lo) / (hi - lo) * h;
+    ctx.fillStyle = '#f3f5f2'; ctx.fillRect(X(NTR), y0, X(t1) - X(NTR), h);
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+    for (let d = 1; d * 24 + t0 < t1; d++) { const xx = X(t0 + d * 24); ctx.beginPath(); ctx.moveTo(xx, y0 + h - 4); ctx.lineTo(xx, y0 + h); ctx.stroke(); }
+    label(SECT[s], x0 + 6, y0 + 10, { font: font(11, 700), color: INK });
+    // truth (training: full; test: up to cursor)
+    const line = (fn, a, b, col, lw, dash) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.beginPath(); for (let t = a; t <= b; t++) { const xx = X(t), yy = Yp(fn(t)); t === a ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy); } ctx.stroke(); ctx.setLineDash([]); };
+    const tc = NTR + cur - 1;
+    line(t => Y[t][i], t0, Math.min(t1, NTR + cur - 1), '#b9c1bb', 1.4);
+    // observed dots in training window
+    ctx.fillStyle = SOFT; for (let t = t0; t < NTR; t++) if (res.K[t][i]) { ctx.beginPath(); ctx.arc(X(t), Yp(Y[t][i]), 1.25, 0, 7); ctx.fill(); }
+    if (cur > 0) { line(t => fl[t - NTR][i], NTR, tc, OCHRE, 1.8); line(t => fc[t - NTR][i], NTR, tc, TEAL, 2.2); }
+    ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(NTR), y0); ctx.lineTo(X(NTR), y0 + h); ctx.stroke(); ctx.setLineDash([]);
+  }
+  function latent(x0, y0, w, h) {
+    label('Latent series 𝒳 (zero-frequency slice, r = 4)', x0, y0 - 12, { font: font(12, 700), color: INK });
+    const t0 = NTR - 48, t1 = T - 1, X = t => x0 + (t - t0) / (t1 - t0) * w, lat = res.ttf[mode].lat, val = (t, u) => t < NTR ? res.Xtr[t][u] : lat[t - NTR][u];
+    ctx.fillStyle = '#f3f5f2'; ctx.fillRect(X(NTR), y0, X(t1) - X(NTR), h); ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+    const cols = [TEAL, '#3f8f86', OCHRE, '#7a6a9a'], bh = h / R;
+    for (let u = 0; u < R; u++) { let lo = 1e9, hi = -1e9; for (let t = t0; t <= t1; t++) { const v = val(t, u); lo = Math.min(lo, v); hi = Math.max(hi, v); } const yy = v => y0 + u * bh + bh - 4 - (v - lo) / (hi - lo + 1e-9) * (bh - 8);
+      ctx.strokeStyle = cols[u]; ctx.lineWidth = 1.5; ctx.beginPath(); for (let t = t0; t < NTR; t++) { t === t0 ? ctx.moveTo(X(t), yy(val(t, u))) : ctx.lineTo(X(t), yy(val(t, u))); } ctx.stroke();
+      if (cur > 0) { ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(X(NTR - 1), yy(val(NTR - 1, u))); for (let t = NTR; t < NTR + cur; t++) ctx.lineTo(X(t), yy(val(t, u))); ctx.stroke(); ctx.setLineDash([]); } }
+    ctx.strokeStyle = INK; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(NTR), y0); ctx.lineTo(X(NTR), y0 + h); ctx.stroke(); ctx.setLineDash([]);
+    label('no gaps: L‑TAR forecasts these', x0 + w - 4, y0 + h + 11, { font: font(10.5), color: FAINT, align: 'right' });
+  }
+  function legend(x, y) { const items = [['truth', '#b9c1bb', 'l'], ['observed', SOFT, 'd'], ['TTF', TEAL, 'l'], ['L‑TAR', OCHRE, 'l']]; let xx = x; ctx.font = font(11, 600);
+    for (const [t, c, k] of items) { if (k === 'l') { ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(xx, y); ctx.lineTo(xx + 16, y); ctx.stroke(); } else { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(xx + 8, y, 2, 0, 7); ctx.fill(); } label(t, xx + 21, y, { font: font(11, 600), color: SOFT }); xx += 30 + ctx.measureText(t).width; } }
+
+  function resize() { const dpr = window.devicePixelRatio || 1; W = cv.clientWidth; mobile = W < 700; LW = mobile ? 420 : 1000; LH = mobile ? 1010 : 520; const s = W / LW;
+    cv.style.height = (LH * s) + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(LH * s * dpr); ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); draw(); }
+  function draw() {
+    if (!W || !res) return; ctx.clearRect(0, 0, LW, LH);
+    const tNow = NTR + Math.max(0, cur - 1), hourLbl = `forecast day ${Math.floor(tNow / 24) - 17}, ${String(tNow % 24).padStart(2, '0')}:00`;
+    let gx, gy, cw, ch, cx, cy, cwid, chh, lx, ly, lw, lh;
+    if (!mobile) { cw = 31; ch = 19; gx = 0; gy = 56; cx = 330; cy = 26; cwid = 670; chh = 112; lx = 0; ly = 312; lw = 290; lh = 184; }
+    else { cw = 44; ch = 19; gx = 0; gy = 56; cx = 0; cy = 312; cwid = 420; chh = 118; lx = 0; ly = 862; lw = 420; lh = 136; }
+    const fcNow = cur > 0 ? res.ttf[mode][cur - 1] : res.recon[NTR - 1];
+    grid(gx, gy, cw, ch, Y[tNow], cur > 0 ? res.K[tNow] : res.K[NTR - 1], 'Observed', cur > 0 ? hourLbl : 'last training hour');
+    const g2 = gx + M * cw + (mobile ? 30 : 26); grid(g2, gy, cw, ch, fcNow, null, 'TTF forecast', mode === 'rolling' ? 'one hour ahead' : `${cur} h ahead`);
+    rowHit = { x0: gx, x1: g2 + M * cw, y0: gy, ch };
+    // colour key
+    const ky = gy + L * ch + 16; for (let k = 0; k < 40; k++) { ctx.fillStyle = ramp(vmax * k / 39); ctx.fillRect(gx + k * 2.5, ky, 2.6, 8); }
+    label('low', gx, ky + 18, { font: font(10), color: FAINT }); label('high demand', gx + 100, ky + 18, { font: font(10), color: FAINT, align: 'right' });
+    ctx.fillStyle = hatchPat(); ctx.fillRect(gx + 120, ky, 14, 8); label('missing', gx + 138, ky + 4, { font: font(10), color: FAINT });
+    legend(cx, cy - 14); label(`Region ${region + 1}`, cx + cwid, cy - 14, { font: font(11.5, 700), color: INK, align: 'right' });
+    for (let s = 0; s < M; s++) chart(cx, cy + s * (chh + 10), cwid, chh, s);
+    const by = cy + M * (chh + 10) - 4; label('last 4 training days', cx + 4, by, { font: font(10), color: FAINT }); label('3-day forecast window', cx + cwid - 4, by, { font: font(10), color: FAINT, align: 'right' });
+    latent(lx, ly, lw, lh);
+  }
+  function frame(now) { const dt = last ? (now - last) / 1000 : 0; last = now;
+    if (playing && res) { acc += dt; if (cur >= NTE) { hold += dt; if (hold > 1.6) { hold = 0; cur = 0; draw(); } } else if (acc > 0.07) { acc = 0; cur++; draw(); } }
+    requestAnimationFrame(frame); }
+  // controls
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); readouts(); draw(); }));
+  const ms = document.getElementById('miss'); let tmr = null;
+  ms.addEventListener('input', () => { miss = ms.value / 100; document.getElementById('missval').textContent = ms.value + '%'; clearTimeout(tmr); tmr = setTimeout(() => { compute(); draw(); }, 120); });
+  const pb = document.getElementById('tplay'), setLbl = () => { pb.textContent = playing ? 'Pause' : 'Play'; pb.setAttribute('aria-label', playing ? 'Pause' : 'Play'); };
+  pb.addEventListener('click', () => { playing = !playing; if (playing && cur >= NTE) cur = 0; setLbl(); });
+  cv.addEventListener('click', e => { if (!rowHit) return; const b = cv.getBoundingClientRect(), s = LW / b.width, x = (e.clientX - b.left) * s, y = (e.clientY - b.top) * s;
+    if (x >= rowHit.x0 && x <= rowHit.x1 && y >= rowHit.y0 && y < rowHit.y0 + L * rowHit.ch) { region = Math.floor((y - rowHit.y0) / rowHit.ch); draw(); } });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting && playing) { playing = false; cv.dataset.auto = '1'; setLbl(); } else if (en.isIntersecting && cv.dataset.auto) { delete cv.dataset.auto; playing = true; setLbl(); } }), { threshold: 0.15 }).observe(cv);
+  if (reduce) cur = NTE;
+  compute(); window.addEventListener('resize', resize); resize(); setLbl(); requestAnimationFrame(frame);
+}
+</script>
+
+</body>
+</html>

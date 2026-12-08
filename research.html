@@ -178,7 +178,7 @@
           </div>
         </article>
 
-        <article class="project-card" id="p-ttf" data-p="ttf">
+        <article class="project-card linked" id="p-ttf" data-p="ttf">
           <div class="project-icon" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="20" width="16" height="24" rx="2"/>
@@ -193,6 +193,7 @@
             <h3>Temporal Tensor Factorization</h3>
             <p class="card-meta" data-meta></p>
             <p>Extends low-rank matrix factorization for time-series forecasting to multilinear (tensor-valued) data — video, dynamic networks, and geospatial grids — by jointly learning a low-rank spatiotemporal factorization and forecasting within the compressed latent space via a transform-based tensor autoregression. The framework handles missing and nonstationary observations, outperforming matrix-based baselines across energy, climate, video, and traffic datasets.</p>
+            <a class="project-link card-link" href="projects/temporal-tensor-factorization.html">More information on this project can be found here</a>
           </div>
         </article>
 
@@ -318,7 +319,7 @@
     { id: 'armor',    short: 'AI-guided armor design',        tags: ['U.S. Army ERDC–CRREL', 'SD-ARMOR'], mapTags: ['Army CRREL', 'SD-ARMOR Pillar 1: Build'], sp: 'army',  status: 'active',    lane: 'armor', col: 0, row: 0, parents: [] },
     { id: 'adaptive', short: 'Adaptive surrogates',           tags: ['SD-ARMOR'], mapTags: ['SD-ARMOR Pillar 2: Protect'], sp: 'armor', status: 'active',    lane: 'armor', col: 2, row: 0, parents: [], shares: ['tsindy'] },
     { id: 'msl',      short: 'Multilinear subspace learning', tags: ['NSF #2007367'],              sp: 'nsf',   status: 'completed', lane: 'dyn',   col: 0, row: 0, parents: [] },
-    { id: 'ttf',      short: 'Temporal tensor factorization', tags: ['NSWC Dahlgren', 'NSF NRT'],  sp: 'nswc',  status: 'completed', lane: 'dyn',   col: 1, row: 0, parents: ['msl'] },
+    { id: 'ttf',      short: 'Temporal tensor factorization', tags: ['NSWC Dahlgren', 'NSF NRT', 'NSF #2007367'], mapTags: ['NSWC Dahlgren', 'NSF NRT'], sp: 'nswc',  status: 'completed', lane: 'dyn',   col: 1, row: 0, parents: ['msl'] },
     { id: 'soil',     short: 'Soil moisture retrieval',       tags: ['NASA'],                      sp: 'nasa',  status: 'active',    lane: 'dyn',   col: 2, row: 0, parents: ['ttf'] },
     { id: 'tsindy',   short: 'Tensor SINDy',                  tags: ['NSF CMMI #2617275'],         sp: 'nsf',   status: 'active',    lane: 'dyn',   col: 1, row: 1, parents: ['msl'] },
     { id: 'graph',    short: 'Graph-based forecasting',       tags: ['NSWC Dahlgren', 'NSF NRT'],  sp: 'nswc',  status: 'completed', lane: 'dyn',   col: 1, row: 2, parents: ['msl'] },
