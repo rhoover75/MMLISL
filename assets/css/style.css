@@ -743,3 +743,8 @@ footer.site-footer .wrap {
 .status-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: .03em; border-radius: 999px; padding: 2px 9px; }
 .status-tag.active { background: #e3f1e7; color: #2f6b3f; }
 .status-tag.completed { background: var(--paper-2); color: var(--ink-faint); }
+
+.task-list { margin: 8px 0 0; padding-left: 1.3em; color: var(--ink-soft); font-size: 0.94rem; }
+.task-list li { margin: 0 0 10px; }
+.task-list b { color: var(--ink); font-weight: 600; }
+.task-list .who { display: inline-block; margin-left: 6px; font-size: 0.72rem; font-weight: 700; color: var(--teal); background: var(--teal-soft); border-radius: 999px; padding: 1px 8px; }

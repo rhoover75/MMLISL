@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>High Spatial-Temporal Resolution Soil Moisture Retrieval — Randy C. Hoover</title>
+<meta name="description" content="NASA EPSCoR collaboration between SDSU, South Dakota Mines and Oglala Lakota College: fusing Sentinel-1, NISAR and Landsat/Sentinel-2 satellite data into ~200 m, near-daily soil moisture, with low-rank tensor methods to fill gaps left by orbits and clouds.">
+<link rel="icon" href="../assets/img/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=9">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/mmlis-logo.png" alt="MMLIS Lab" class="brand-mark"> <small>Randy&nbsp;C.&nbsp;Hoover</small></a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../research.html" class="active">Research</a></li>
+        <li><a href="../people.html">People</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding: 36px 0 52px;">
+  <svg class="hero-lines" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 5 Q220 -2 460 4 T980 1 T1260 6" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 10.5 Q230 5 470 10 T990 6.5 T1260 11" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+    <path d="M-40 16 Q240 10 480 15 T1000 12 T1260 17" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 21.5 Q250 15 490 21 T1010 17 T1260 22" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+  </svg>
+  <div class="wrap" style="grid-template-columns: 1fr; grid-template-areas: none;">
+    <div>
+      <a class="crumb" href="../research.html">All research</a><br>
+      <span class="hero-eyebrow">Research project · NASA EPSCoR</span>
+      <h1 style="max-width: 32ch;">High Spatial-Temporal Resolution Soil Moisture Retrieval Using Deep Learning Fusion of Multimodal Satellite Data</h1>
+      <p class="role" style="max-width: 64ch;">No single satellite sees a farm field often enough, or sharply enough, to map its soil moisture day to day. Together they can. This South Dakota collaboration fuses radar and optical satellites into ~200&nbsp;m, near-daily soil moisture; our part is the machine learning that stitches incomplete, mismatched observations into one coherent picture.</p>
+      <div class="sponsor-strip">
+        <div><span class="tagline">Funded by</span><strong>NASA EPSCoR</strong><br>Began August 2024 · extended (no-cost extension)</div>
+        <div><span class="tagline">Collaboration</span><strong>SDSU · South Dakota Mines · Oglala Lakota College</strong><br>PI: Hankui K. Zhang (SDSU) · Co-Is: M. Maimaitijiang (SDSU), R. C. Hoover (Mines), D. Gehring &amp; C. J. Tinant (OLC)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ===== Why ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Why it matters</span>
+        <h2>Soil moisture at the scale of a field</h2>
+        <p class="lede">Soil moisture drives irrigation decisions, drought and flood monitoring, weather forecasts and regional hydrology. Today's satellite products are too coarse and too infrequent for field-scale decisions.</p>
+      </div>
+      <div class="stat-row" style="margin-top:0;">
+        <div class="stat"><b>≥1 km · ≥3 days</b><span class="label">typical existing products</span><p>SMAP and downscaled SMAP soil moisture: one value per kilometer or more, every few days.</p></div>
+        <div class="stat"><b>~200 m</b><span class="label">resolution target</span><p>The requirement identified by NASA's Satellite Needs Working Group for agriculture and hydrology.</p></div>
+        <div class="stat"><b>&lt;2 days</b><span class="label">revisit target</span><p>Reached only by combining several satellites, so soil moisture can be retrieved on any acquisition date.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Sensors ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The sensors</span>
+        <h2>Three kinds of eyes, each with blind spots</h2>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Sentinel-1 · C-band radar</span><h3>Sees through clouds</h3><p>10&nbsp;m synthetic aperture radar every 6 days. Sensitive to surface moisture, but crop canopy gets in the way as the season goes on.</p></div>
+        <div class="pillar"><span class="tagline">NISAR · L-band radar</span><h3>Sees through canopy</h3><p>The new NASA–ISRO mission: 24&nbsp;cm wavelength radar every 6 days, penetrating vegetation better than C-band.</p></div>
+        <div class="pillar"><span class="tagline">Landsat + Sentinel-2 (HLS) · optical</span><h3>Sees the crop, not through clouds</h3><p>Harmonized 30&nbsp;m surface reflectance about every 2 days, telling the models how much vegetation is there, but only when the sky is clear.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Animation ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">How the fusion works</span>
+        <h2>From scattered snapshots to a daily map</h2>
+        <p>Watch three kinds of satellite pass over a field for 24 days. Each one sees only some days, and clouds hide parts of the optical images. Arranged as a tensor, the observations are mostly empty, but because the field is governed by just a few underlying patterns, a low-rank model can fill in the rest.</p>
+      </div>
+
+      <div class="figure-card">
+        <div class="controls" role="group" aria-label="Animation stages">
+          <button class="chip" data-stage="0" aria-pressed="true">1 · Measure</button>
+          <button class="chip" data-stage="1" aria-pressed="false">2 · Build the tensor</button>
+          <button class="chip" data-stage="2" aria-pressed="false">3 · Low-rank completion</button>
+          <button class="chip" data-stage="3" aria-pressed="false">4 · Fused soil moisture</button>
+          <button class="chip ghost" id="mplay" aria-label="Pause animation">Pause</button>
+        </div>
+        <canvas id="fuse" aria-label="Animation: satellites pass over a farm field, filling a sparse table of observations that a low-rank model completes into daily soil moisture maps"></canvas>
+        <p class="stage-text" id="mText" aria-live="polite"></p>
+        <div class="readouts">
+          <div><b id="rObs">–</b>of the tensor actually observed</div>
+          <div><b id="rErr">–</b>completion error (vs. simulated truth)</div>
+          <div><b id="rMaps">–</b>days with a full soil-moisture map</div>
+        </div>
+        <p class="fig-caption">Conceptual illustration on simulated data: a 6 × 6-pixel field, two rain events and a growing crop, observed on realistic revisit schedules with clouds. Completion here is a low-rank tensor factorization (pixel × sensor × day factors, with smoothness over days), computed live in your browser in the spirit of our temporal tensor factorization; the project investigates tensor methods such as the t-SVD and tensor nuclear norm on real satellite records.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Our part ===== -->
+  <section class="section">
+    <div class="wrap two-col">
+      <div>
+        <div class="section-head" style="margin-bottom: 18px;">
+          <span class="kicker">Our part</span>
+          <h2>Tensor fusion and time-series learning</h2>
+        </div>
+        <p>The South Dakota Mines team designs the machine-learning and time-series models. That starts with assembling training data: matching Sentinel-1, NISAR and optical records to in-situ measurements from more than a thousand International Soil Moisture Network stations across the continental U.S.</p>
+        <p>Cloud-contaminated optical data are a central problem. Alongside other gap-filling approaches, we are developing low-rank <strong>multilinear tensor methods</strong>, investigating the tensor singular value decomposition and tensor nuclear norm, to infer what clouds hide from neighboring observations in space, time and sensor. The approach grows directly out of our <a href="../research.html#p-ttf">temporal tensor factorization</a> work.</p>
+        <p>Those fused inputs feed time-series deep learning models that retrieve soil moisture on <em>any</em> satellite acquisition date, not just radar dates, with pre-training on ECMWF reanalysis to help where ground truth is sparse.</p>
+      </div>
+      <div>
+        <h3 style="font-size:1.05rem;">Project tasks</h3>
+        <ol class="task-list">
+          <li><b>Build training samples</b> by matching satellite data with in-situ soil moisture <span class="who">Mines · SDSU</span></li>
+          <li><b>Retrieve soil moisture on radar dates</b> from SAR plus optical time series <span class="who">SDSU · Mines</span></li>
+          <li><b>Retrieve soil moisture on any acquisition date</b> <span class="who">SDSU · Mines</span></li>
+          <li><b>Pre-train with ECMWF reanalysis</b> <span class="who">SDSU · Mines</span></li>
+          <li><b>Validate with field and drone measurements</b> on the Pine Ridge Reservation <span class="who">OLC · SDSU</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Community ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Beyond the algorithms</span>
+        <h2>Partners on the ground</h2>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Oglala Lakota College</span><h3>Validation &amp; tribal workforce</h3><p>OLC leads field and drone-based validation on the Pine Ridge Indian Reservation and hosts workshops training tribal students to use NASA's open data and drone remote sensing.</p></div>
+        <div class="pillar"><span class="tagline">NASA &amp; USGS</span><h3>Mission collaborators</h3><p>Collaboration with NASA JPL scientists on SMAP and NISAR, and with the USGS Earth Resources Observation and Science (EROS) Center.</p></div>
+        <div class="pillar"><span class="tagline">Agriculture</span><h3>From maps to irrigation</h3><p>Local industry partners plan to feed the resulting soil-moisture maps into existing irrigation decision-support systems.</p></div>
+      </div>
+      <p class="caveat" style="margin-top: 22px;">This project is in progress. Results and publications will be posted here; related methods appear under <a href="../research.html#p-ttf">temporal tensor factorization</a>.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Dr. Randy C. Hoover · Department of Electrical Engineering &amp; Computer Science · South Dakota Mines</div>
+    <div><a href="mailto:Randy.Hoover@sdsmt.edu">Randy.Hoover@sdsmt.edu</a></div>
+  </div>
+</footer>
+
+<script>
+/* Multi-satellite fusion: simulated field, realistic revisits + clouds, live low-rank completion. */
+{
+  const cv = document.getElementById('fuse'), ctx = cv.getContext('2d'), txt = document.getElementById('mText');
+  const INK = '#1b2320', SOFT = '#5b6960', FAINT = '#8b968f', LINE = '#dbe0da', TEAL = '#1f6f6b', OCHRE = '#a67c2e';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const G = 6, P = G * G, T = 24, M = 3, R = 4;
+  const SENS = [
+    { name: 'Sentinel-1 · C-band radar', short: 'Sentinel-1 (C)', days: [1, 7, 13, 19], col: '#3f5d6b' },
+    { name: 'NISAR · L-band radar',      short: 'NISAR (L)',      days: [4, 10, 16, 22], col: '#1f6f6b' },
+    { name: 'Landsat + Sentinel-2 · optical', short: 'Optical (HLS)', days: [2, 3, 5, 8, 9, 11, 14, 15, 18, 20, 21, 23], col: '#a67c2e' }
+  ];
+  const CLOUDY = { 3: [0.25, 0.3, 0.42], 9: [0.7, 0.55, 0.5], 14: [0.45, 0.4, 0.46], 15: [0.6, 0.6, 0.35], 20: [0.2, 0.7, 0.45], 23: [0.75, 0.25, 0.4] }; // day: [cx, cy, radius] in field units
+  const TEXT = [
+    '<strong>Measure.</strong> Radar satellites pass every 6 days and see through clouds; optical satellites pass about every 2 days but clouds hide parts of the field. Each pass fills in one cell of the table, often only partly.',
+    '<strong>Build the tensor.</strong> Arranged as pixels × days × sensors, the observations form a tensor that is mostly empty. Every sensor is missing most days, and clouds punch holes in the rest.',
+    '<strong>Low-rank completion.</strong> The field is driven by only a few underlying patterns (soil, wetting by rain, crop growth), so the full tensor is low-rank. A tensor factorization with a few spatial, sensor and time factors, smooth from day to day, is fitted to the observed entries and fills in everything else, including days no satellite flew over.',
+    '<strong>Fused soil moisture.</strong> With every sensor completed on every day, soil moisture can be retrieved for every day at full resolution: one coherent observation fused from three incomplete ones.'
+  ];
+  const DUR = [13, 4, 8, 7], START = [0, 13, 17, 25], LOOP = 32 + 2;
+
+  // ---------- simulated field ----------
+  let sd = 5; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const gs = () => { let u = 0; for (let i = 0; i < 6; i++) u += rn(); return u - 3; };
+  const base = [], wet = [], green = [];
+  for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) {
+    const x = c / (G - 1), y = r / (G - 1);
+    base.push(0.12 + 0.06 * x);
+    wet.push(0.55 + 0.45 * Math.exp(-((x - 0.15) ** 2 + (y - 0.85) ** 2) / 0.18));
+    green.push(0.45 + 0.55 * Math.exp(-((x - 0.55) ** 2 + (y - 0.4) ** 2) / 0.25));
+  }
+  const rainT = t => (t >= 3 ? 0.24 * Math.exp(-(t - 3) / 5) : 0) + (t >= 14 ? 0.3 * Math.exp(-(t - 14) / 5) : 0);
+  const growT = t => 0.3 + 0.7 / (1 + Math.exp(-(t - 12) / 3));
+  const SM = (p, t) => base[p] + wet[p] * rainT(t), VG = (p, t) => green[p] * growT(t);
+  const OBS = [(p, t) => 0.9 * SM(p, t) - 0.25 * VG(p, t) + 0.3, (p, t) => 1.0 * SM(p, t) - 0.08 * VG(p, t) + 0.25, (p, t) => 0.8 * VG(p, t) - 0.3 * SM(p, t) + 0.3];
+  const truth = [], mask = [], meas = [];   // [p][m*T + t]
+  for (let p = 0; p < P; p++) { truth.push([]); mask.push([]); meas.push([]);
+    for (let m = 0; m < M; m++) for (let t = 0; t < T; t++) { const v = OBS[m](p, t + 1); truth[p].push(v); meas[p].push(v + 0.006 * gs()); mask[p].push(false); } }
+  const pixXY = p => [(p % G + 0.5) / G, (Math.floor(p / G) + 0.5) / G];
+  const cloudCov = (day, p) => { const c = CLOUDY[day]; if (!c) return false; const [x, y] = pixXY(p); return Math.hypot(x - c[0], y - c[1]) < c[2]; };
+  SENS.forEach((S, m) => S.days.forEach(d => { for (let p = 0; p < P; p++) if (!(m === 2 && cloudCov(d, p))) mask[p][m * T + d - 1] = true; }));
+  const nObs = mask.flat().filter(Boolean).length, obsFrac = nObs / (P * M * T);
+  // ranges per sensor for colour
+  const RNG = [0, 1, 2].map(m => { let lo = 1e9, hi = -1e9; for (let p = 0; p < P; p++) for (let t = 0; t < T; t++) { const v = truth[p][m * T + t]; lo = Math.min(lo, v); hi = Math.max(hi, v); } return [lo, hi]; });
+  let smLo = 1e9, smHi = -1e9; for (let p = 0; p < P; p++) for (let t = 1; t <= T; t++) { smLo = Math.min(smLo, SM(p, t)); smHi = Math.max(smHi, SM(p, t)); }
+
+  // ---------- low-rank tensor completion: X[p,m,t] ≈ Σ_r U[p,r]·S[m,r]·W[t,r], smooth W in time (ALS) ----------
+  function solve(A, y) { const n = y.length, M2 = A.map((r, i) => [...r, y[i]]);
+    for (let c = 0; c < n; c++) { let q = c; for (let r = c + 1; r < n; r++) if (Math.abs(M2[r][c]) > Math.abs(M2[q][c])) q = r; [M2[c], M2[q]] = [M2[q], M2[c]];
+      const d = M2[c][c] || 1e-12; for (let j = c; j <= n; j++) M2[c][j] /= d;
+      for (let r = 0; r < n; r++) if (r !== c) { const f = M2[r][c]; for (let j = c; j <= n; j++) M2[r][j] -= f * M2[c][j]; } }
+    return M2.map(r => r[n]); }
+  const at = (p, m, t) => m * T + t;
+  const snaps = [], errs = [], KEEP = [0, 1, 2, 3, 5, 8, 12, 20, 35, 60, 100, 150];
+  var FACT, FACT_T;
+  {
+    let U = Array.from({ length: P }, (_, p) => Array.from({ length: R }, (_, r) => 0.5 + 0.3 * Math.sin(p * 0.7 + r * 1.9)));
+    let S = Array.from({ length: M }, (_, m) => Array.from({ length: R }, (_, r) => 0.5 + 0.3 * Math.cos(m * 1.3 + r)));
+    let Wt = Array.from({ length: T }, (_, t) => Array.from({ length: R }, (_, r) => 0.5 + 0.2 * Math.sin(t * 0.3 + r * 2.3)));
+    const mu = 1e-4, lam = 0.3;
+    const recon = () => Array.from({ length: P }, (_, p) => { const row = new Float64Array(M * T); for (let m = 0; m < M; m++) for (let t = 0; t < T; t++) { let v = 0; for (let r = 0; r < R; r++) v += U[p][r] * S[m][r] * Wt[t][r]; row[at(p, m, t)] = v; } return row; });
+    const err = X => { let n = 0, d = 0; for (let p = 0; p < P; p++) for (let k = 0; k < M * T; k++) if (!mask[p][k]) { n += truth[p][k] ** 2; d += (X[p][k] - truth[p][k]) ** 2; } return Math.sqrt(d / n); };
+    const meanFill = meas.map((row, p) => row.map((v, k) => { if (mask[p][k]) return v; const m = Math.floor(k / T); let s = 0, n = 0; for (let q = 0; q < P; q++) for (let t = 0; t < T; t++) if (mask[q][m * T + t]) { s += meas[q][m * T + t]; n++; } return s / n; }));
+    for (let it = 0; it <= 150; it++) {
+      if (KEEP.includes(it)) { const X = it === 0 ? meanFill : recon(); snaps.push(X); errs.push(err(X)); }
+      // U update
+      for (let p = 0; p < P; p++) { const A = Array.from({ length: R }, (_, i) => Array.from({ length: R }, (_, j) => i === j ? mu : 0)), y = new Array(R).fill(0);
+        for (let m = 0; m < M; m++) for (let t = 0; t < T; t++) if (mask[p][at(p, m, t)]) { const z = S[m].map((s, r) => s * Wt[t][r]); for (let i = 0; i < R; i++) { y[i] += z[i] * meas[p][at(p, m, t)]; for (let j = 0; j < R; j++) A[i][j] += z[i] * z[j]; } }
+        U[p] = solve(A, y); }
+      // S update
+      for (let m = 0; m < M; m++) { const A = Array.from({ length: R }, (_, i) => Array.from({ length: R }, (_, j) => i === j ? mu : 0)), y = new Array(R).fill(0);
+        for (let p = 0; p < P; p++) for (let t = 0; t < T; t++) if (mask[p][at(p, m, t)]) { const z = U[p].map((u, r) => u * Wt[t][r]); for (let i = 0; i < R; i++) { y[i] += z[i] * meas[p][at(p, m, t)]; for (let j = 0; j < R; j++) A[i][j] += z[i] * z[j]; } }
+        S[m] = solve(A, y); }
+      // W update with temporal smoothness (Gauss–Seidel sweep)
+      for (let t = 0; t < T; t++) { const nb = [t - 1, t + 1].filter(q => q >= 0 && q < T);
+        const A = Array.from({ length: R }, (_, i) => Array.from({ length: R }, (_, j) => i === j ? mu + lam * nb.length : 0)), y = new Array(R).fill(0);
+        for (const q of nb) for (let i = 0; i < R; i++) y[i] += lam * Wt[q][i];
+        for (let p = 0; p < P; p++) for (let m = 0; m < M; m++) if (mask[p][at(p, m, t)]) { const z = U[p].map((u, r) => u * S[m][r]); for (let i = 0; i < R; i++) { y[i] += z[i] * meas[p][at(p, m, t)]; for (let j = 0; j < R; j++) A[i][j] += z[i] * z[j]; } }
+        Wt[t] = solve(A, y); }
+    }
+    FACT = Array.from({ length: R }, (_, r) => U.map(u => u[r]));
+    FACT_T = Array.from({ length: R }, (_, r) => Wt.map(w => w[r] * S.reduce((a, sm) => a + Math.abs(sm[r]), 0) / M));
+  }
+  const final = snaps[snaps.length - 1];
+  // least squares over all three completed sensors: [C L O] = A·[SM V] + offsets
+  const MIX = [[0.9, -0.25, 0.3], [1.0, -0.08, 0.25], [-0.3, 0.8, 0.3]];
+  const fusedSM = (p, t) => { let a11 = 0, a12 = 0, a22 = 0, b1 = 0, b2 = 0;
+    for (let m = 0; m < M; m++) { const [x, y, c] = MIX[m], z = final[p][m * T + t] - c; a11 += x * x; a12 += x * y; a22 += y * y; b1 += x * z; b2 += y * z; }
+    const det = a11 * a22 - a12 * a12; return (a22 * b1 - a12 * b2) / det; };
+  let fusedRMSE = 0; { let d = 0; for (let p = 0; p < P; p++) for (let t = 0; t < T; t++) d += (fusedSM(p, t) - SM(p, t + 1)) ** 2; fusedRMSE = Math.sqrt(d / (P * T)); }
+
+  // ---------- colour ----------
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lerp = (a, b, f) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, f)));
+  const rgb = c => `rgb(${c.map(v => v | 0).join(',')})`;
+  const CM = [[hex('#26302c'), hex('#e6eae6')], [hex('#163f3d'), hex('#d8ebe7')], [hex('#efe7cf'), hex('#3e7b47')]];
+  const sensCol = (m, v) => { const [lo, hi] = RNG[m], f = (v - lo) / (hi - lo); return rgb(m === 2 ? lerp(CM[2][0], CM[2][1], f) : lerp(CM[m][1], CM[m][0], f)); };
+  const smCol = v => { const f = (v - smLo) / (smHi - smLo); return rgb(f < 0.5 ? lerp(hex('#d8b56e'), hex('#7fb0a6'), f * 2) : lerp(hex('#7fb0a6'), hex('#15433f'), (f - 0.5) * 2)); };
+
+  // ---------- layout ----------
+  let W = 0, L, mobile = false;
+  function layout() { mobile = W < 700;
+    L = mobile ? { LW: 440, LH: 700, scene: { x: 0, y: 0, w: 440, h: 250 }, tab: { x: 0, y: 268, w: 440, h: 200 }, low: { x: 0, y: 472, w: 440, h: 222 } }
+               : { LW: 1000, LH: 560, scene: { x: 0, y: 0, w: 390, h: 330 }, tab: { x: 420, y: 0, w: 580, h: 330 }, low: { x: 0, y: 350, w: 1000, h: 205 } }; }
+  function resize() { const dpr = window.devicePixelRatio || 1; W = cv.clientWidth; layout(); const s = W / L.LW;
+    cv.style.height = (L.LH * s) + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(L.LH * s * dpr); ctx.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); draw(); }
+  const font = (px, w = 500) => `${w} ${mobile ? px * 1.06 : px}px "Public Sans", sans-serif`;
+  function label(t, x, y, o = {}) { ctx.font = o.font || font(12); ctx.fillStyle = o.color || SOFT; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'middle'; ctx.fillText(t, x, y); }
+  function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  // ---------- scene ----------
+  function drawSat(x, y, col, s = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = '#9fb3c8'; ctx.fillRect(-22, -4, 14, 8); ctx.fillRect(8, -4, 14, 8);
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 0.6; for (const x0 of [-22, 8]) for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x0 + i * 4.7, -4); ctx.lineTo(x0 + i * 4.7, 4); ctx.stroke(); }
+    ctx.fillStyle = col; rrect(-7, -6, 14, 12, 2); ctx.fill(); ctx.restore(); }
+  function fieldGeom(R) { return { x0: R.x + R.w * 0.18, y0: R.y + R.h * 0.6, w: R.w * 0.64, h: R.h * 0.3, sk: R.w * 0.1 }; }
+  const fieldPt = (F, u, v) => [F.x0 + u * F.w + (1 - v) * F.sk, F.y0 + v * F.h];
+  function drawScene(R, day, frac) {
+    ctx.save(); rrect(R.x, R.y, R.w, R.h, 10); ctx.clip();
+    const sky = ctx.createLinearGradient(0, R.y, 0, R.y + R.h * 0.55); sky.addColorStop(0, '#0f2233'); sky.addColorStop(0.45, '#2c4b63'); sky.addColorStop(1, '#cfdde3');
+    ctx.fillStyle = sky; ctx.fillRect(R.x, R.y, R.w, R.h);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; for (let i = 0; i < 26; i++) { const sx = R.x + ((i * 97) % R.w), sy = R.y + ((i * 53) % (R.h * 0.3)); ctx.fillRect(sx, sy, 1.3, 1.3); }
+    ctx.fillStyle = '#e7e2d2'; ctx.fillRect(R.x, R.y + R.h * 0.52, R.w, R.h * 0.48);
+    // field
+    const F = fieldGeom(R), t = Math.min(T, Math.max(1, day));
+    for (let p = 0; p < P; p++) { const c = p % G, r = Math.floor(p / G);
+      const a = fieldPt(F, c / G, r / G), b = fieldPt(F, (c + 1) / G, r / G), cc = fieldPt(F, (c + 1) / G, (r + 1) / G), d = fieldPt(F, c / G, (r + 1) / G);
+      const soil = lerp(hex('#c9ab78'), hex('#5b4632'), (SM(p, t) - smLo) / (smHi - smLo)), crop = lerp(soil, hex('#4f8a3c'), Math.min(0.85, VG(p, t) * 0.9));
+      ctx.fillStyle = rgb(crop); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...cc); ctx.lineTo(...d); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 0.6; ctx.stroke(); }
+    // passes today
+    SENS.forEach((S, m) => { if (!S.days.includes(day)) return;
+      const sx = R.x + R.w * (0.12 + 0.76 * frac), sy = R.y + 30 + m * 20;
+      const [fx1, fy1] = fieldPt(F, 0, 0), [fx2, fy2] = fieldPt(F, 1, 1);
+      ctx.fillStyle = m === 2 ? 'rgba(242,193,78,0.16)' : 'rgba(159,212,203,0.16)';
+      ctx.beginPath(); ctx.moveTo(sx, sy + 6); ctx.lineTo(fx1, fy1 + F.h * 0.1); ctx.lineTo(fx2 + 4, fy2); ctx.closePath(); ctx.fill();
+      drawSat(sx, sy, S.col, mobile ? 0.9 : 1);
+      label(S.short, sx + 28, sy, { font: font(10.5, 700), color: '#e8eef2' });
+    });
+    // clouds on cloudy optical days
+    const cd = CLOUDY[day]; if (cd) { const [cx, cy] = fieldPt(F, cd[0], cd[1]), rr = cd[2] * F.w * 0.8;
+      ctx.fillStyle = 'rgba(255,255,255,0.88)'; for (const [dx, dy, k] of [[0, -22, 1], [-rr * 0.45, -16, 0.7], [rr * 0.45, -14, 0.75], [rr * 0.2, -30, 0.6]]) { ctx.beginPath(); ctx.ellipse(cx + dx, cy + dy - 18, rr * 0.55 * k, rr * 0.3 * k, 0, 0, 7); ctx.fill(); }
+      ctx.fillStyle = 'rgba(40,50,60,0.18)'; ctx.beginPath(); ctx.ellipse(cx, cy, rr * 0.7, rr * 0.28, 0, 0, 7); ctx.fill(); }
+    ctx.restore(); ctx.strokeStyle = LINE; ctx.lineWidth = 1; rrect(R.x + 0.5, R.y + 0.5, R.w - 1, R.h - 1, 10); ctx.stroke();
+    label(`Day ${Math.min(T, Math.max(1, day))} of ${T}`, R.x + 14, R.y + R.h - 16, { font: font(12, 700), color: INK });
+    label('farm field, 6 × 6 pixels', R.x + R.w - 14, R.y + R.h - 16, { font: font(11), align: 'right' });
+  }
+
+  // ---------- table (unfolded tensor) ----------
+  function tabGeom(R) { const lab = mobile ? 92 : 168, cw = (R.w - lab - 4) / T, th = Math.min(cw - 2, 18), rh = th + (mobile ? 10 : 12); return { lab, cw, th, rh, x0: R.x + lab, y0: R.y + 36 }; }
+  function thumb(x, y, s, colAt) { const d = s / G; for (let p = 0; p < P; p++) { const c = colAt(p); if (!c) continue; ctx.fillStyle = c; ctx.fillRect(x + (p % G) * d, y + Math.floor(p / G) * d, d + 0.3, d + 0.3); } }
+  function drawTable(R, st, tt, day) {
+    const g = tabGeom(R);
+    label(st === 0 ? 'What each sensor delivered' : 'The observation tensor: pixels × days × sensors', R.x, R.y + 10, { font: font(12.5, 700), color: INK });
+    for (let t = 0; t < T; t += (mobile ? 4 : 3)) label(String(t + 1), g.x0 + t * g.cw + g.th / 2, R.y + 28, { font: font(9.5), color: FAINT, align: 'center' });
+    const kSnap = st < 2 ? -1 : st === 2 ? Math.min(snaps.length - 1, Math.floor(tt / (DUR[2] * 0.85) * snaps.length)) : snaps.length - 1;
+    for (let m = 0; m < M; m++) { const y = g.y0 + m * g.rh;
+      label(mobile ? SENS[m].short : SENS[m].name, R.x, y + g.th / 2, { font: font(mobile ? 10 : 11, 600), color: SENS[m].col });
+      for (let t = 0; t < T; t++) { const x = g.x0 + t * g.cw, k = m * T + t, shown = st > 0 || t + 1 <= day, pass = SENS[m].days.includes(t + 1);
+        if (kSnap >= 0) { // completed values (observed shown solid, reconstructed lighter with teal frame)
+          const X = snaps[kSnap]; thumb(x, y, g.th, p => sensCol(m, mask[p][k] ? meas[p][k] : X[p][k]));
+          if (!pass || CLOUDY[t + 1] && m === 2) { ctx.strokeStyle = 'rgba(31,111,107,0.75)'; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, g.th + 1, g.th + 1); }
+        } else if (shown && pass) { thumb(x, y, g.th, p => mask[p][k] ? sensCol(m, meas[p][k]) : null);
+          if (m === 2 && CLOUDY[t + 1]) { for (let p = 0; p < P; p++) if (!mask[p][k]) { ctx.fillStyle = '#f1f2f0'; const d = g.th / G; ctx.fillRect(x + (p % G) * d, y + Math.floor(p / G) * d, d + 0.3, d + 0.3); } ctx.strokeStyle = '#c3ccc4'; ctx.lineWidth = 0.8; ctx.strokeRect(x - 0.5, y - 0.5, g.th + 1, g.th + 1); }
+        } else { ctx.strokeStyle = st >= 1 ? '#cdd4ce' : '#e3e7e3'; ctx.setLineDash([2, 2]); ctx.lineWidth = 0.8; ctx.strokeRect(x + 0.5, y + 0.5, g.th - 1, g.th - 1); ctx.setLineDash([]); }
+      } }
+    // fused row
+    const fy = g.y0 + M * g.rh + (mobile ? 10 : 14);
+    label('Fused soil moisture', R.x, fy + g.th / 2, { font: font(mobile ? 10 : 11, 700), color: INK });
+    const nF = st === 3 ? Math.min(T, Math.floor(tt / (DUR[3] * 0.7) * T) + 1) : 0;
+    for (let t = 0; t < T; t++) { const x = g.x0 + t * g.cw;
+      if (t < nF) thumb(x, fy, g.th, p => smCol(fusedSM(p, t)));
+      else { ctx.strokeStyle = '#e3e7e3'; ctx.setLineDash([2, 2]); ctx.lineWidth = 0.8; ctx.strokeRect(x + 0.5, fy + 0.5, g.th - 1, g.th - 1); ctx.setLineDash([]); } }
+    // stage notes
+    const ny = fy + g.th + (mobile ? 20 : 26);
+    if (st === 0) label(`today: day ${Math.min(T, day)}  ·  dashed = no pass  ·  pale squares = hidden by cloud`, R.x, ny, { font: font(11), color: FAINT });
+    if (st === 1) { label(`${P} pixels × ${T} days × ${M} sensors = ${P * T * M} values, only ${(obsFrac * 100).toFixed(0)}% observed`, R.x, ny, { font: font(12, 700), color: OCHRE }); }
+    if (st >= 2) { const e = errs[Math.max(0, kSnap)]; label(st === 2 ? `tensor factorization · iteration ${KEEP[Math.max(0, kSnap)]} · error on missing values ${(e * 100).toFixed(1)}%` : `every day, every sensor, every pixel: fused from ${(obsFrac * 100).toFixed(0)}% of the data`, R.x, ny, { font: font(12, 700), color: TEAL }); label('teal frames = filled in by the model', R.x, ny + 18, { font: font(11), color: FAINT }); }
+  }
+
+  // ---------- lower panel: factors (stage 2) or truth vs fused (stage 3) ----------
+  function drawLow(R, st, tt, day) {
+    ctx.fillStyle = '#fff'; rrect(R.x + 0.5, R.y + 0.5, R.w - 1, R.h - 1, 10); ctx.fill(); ctx.strokeStyle = LINE; ctx.stroke();
+    const pad = 16;
+    if (st <= 1) {
+      label('Why it can work', R.x + pad, R.y + 20, { font: font(12.5, 700), color: INK });
+      const lines = ['Every image above is a mix of the same few ingredients:', '• soil texture  • where rain collects  • crop growth  • sensor offsets', 'Different sensors see different mixtures of them, on different days.', 'That shared structure is what "low-rank" means.'];
+      lines.forEach((l, i) => label(l, R.x + pad, R.y + 48 + i * (mobile ? 24 : 22), { font: font(i ? 12 : 12.5, i ? 500 : 600), color: i ? SOFT : INK }));
+      return;
+    }
+    if (st === 2) {
+      // TTF-style picture: Y ≈ W • X with the factors actually fitted above
+      label('What the factorization found:  𝒴 ≈ 𝒲 • 𝒳', R.x + pad, R.y + 20, { font: font(12.5, 700), color: INK });
+      const y0 = R.y + 44, s = mobile ? 40 : 58, g = mobile ? 6 : 8;
+      // Y glyph: stacked grid with ? marks
+      let x = R.x + pad;
+      for (let k = 2; k >= 0; k--) { const ox = x + k * 7, oy = y0 + 10 - k * 6; ctx.fillStyle = k ? '#e8eef0' : '#dbe8ec'; ctx.fillRect(ox, oy, s + 14, s + 14); ctx.strokeStyle = '#9fb3c8'; ctx.lineWidth = 0.8; ctx.strokeRect(ox, oy, s + 14, s + 14); }
+      for (const [qx, qy] of [[0.2, 0.25], [0.6, 0.35], [0.35, 0.7], [0.75, 0.75], [0.15, 0.55]]) label('?', x + qx * (s + 14), y0 + 10 + qy * (s + 14), { font: font(12, 700), color: OCHRE, align: 'center' });
+      label('𝒴 · observed', x + (s + 28) / 2, y0 + s + 40, { font: font(11, 600), align: 'center' });
+      label(`${(100 - obsFrac * 100).toFixed(0)}% missing`, x + (s + 28) / 2, y0 + s + 55, { font: font(10.5), color: OCHRE, align: 'center' });
+      x += s + 40;
+      label('≈', x + 8, y0 + s / 2 + 10, { font: font(22, 600), color: INK, align: 'center' }); x += 22;
+      // W: spatial factor maps stacked
+      const ws = mobile ? 30 : 40;
+      FACT.forEach((u, i) => { const lo = Math.min(...u), hi = Math.max(...u), xx = x + (i % 2) * (ws + g), yy = y0 + Math.floor(i / 2) * (ws + g);
+        thumb(xx, yy, ws, p => rgb(lerp(hex('#f3ead6'), hex('#1f6f6b'), (u[p] - lo) / (hi - lo || 1)))); ctx.strokeStyle = LINE; ctx.strokeRect(xx - 0.5, yy - 0.5, ws + 1, ws + 1); });
+      label('𝒲 · spatial', x + ws + g / 2, y0 + 2 * ws + g + 18, { font: font(11, 600), align: 'center' });
+      label('patterns', x + ws + g / 2, y0 + 2 * ws + g + 33, { font: font(10.5), color: FAINT, align: 'center' });
+      x += 2 * ws + g + 16;
+      label('•', x + 6, y0 + s / 2 + 10, { font: font(22, 700), color: INK, align: 'center' }); x += 20;
+      // X: latent time series curves
+      const cw = Math.min(mobile ? 150 : 300, R.x + R.w - pad - x - (mobile ? 0 : 230)), chh = (2 * ws + g) / FACT_T.length;
+      FACT_T.forEach((w, i) => { const lo = Math.min(...w), hi = Math.max(...w), yy = y0 + i * chh;
+        ctx.strokeStyle = '#eef0ec'; ctx.beginPath(); ctx.moveTo(x, yy + chh - 3); ctx.lineTo(x + cw, yy + chh - 3); ctx.stroke();
+        ctx.strokeStyle = TEAL; ctx.lineWidth = 1.6; ctx.beginPath(); w.forEach((v, t) => { const px = x + t / (T - 1) * cw, py = yy + chh - 4 - (v - lo) / (hi - lo || 1) * (chh - 7); t ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.stroke(); });
+      label('𝒳 · latent time series', x + cw / 2, y0 + 2 * ws + g + 18, { font: font(11, 600), align: 'center' });
+      label('day 1 → 24, smooth, no gaps', x + cw / 2, y0 + 2 * ws + g + 33, { font: font(10.5), color: FAINT, align: 'center' });
+      if (!mobile) { const tx = x + cw + 26;
+        label('A few spatial patterns × a few smooth', tx, y0 + 18, { font: font(12, 600), color: TEAL });
+        label('time series rebuild every pixel, day', tx, y0 + 36, { font: font(12, 600), color: TEAL });
+        label(`and sensor: all ${(P * T * M).toLocaleString()} values.`, tx, y0 + 54, { font: font(12, 600), color: TEAL });
+        label('Same idea as our temporal tensor', tx, y0 + 84, { font: font(11) }); label('factorization (TTF), Fig. 1.', tx, y0 + 100, { font: font(11) }); }
+      return;
+    }
+    // stage 3: truth vs fused for a scrubbing day
+    const t = Math.min(T - 1, Math.floor(tt / (DUR[3] * 0.85) * T));
+    label(`Day ${t + 1}: simulated truth vs. fused estimate`, R.x + pad, R.y + 20, { font: font(12.5, 700), color: INK });
+    const s = mobile ? 110 : 130, x0 = R.x + pad, y0 = R.y + 38;
+    thumb(x0, y0, s, p => smCol(SM(p, t + 1))); thumb(x0 + s + 26, y0, s, p => smCol(fusedSM(p, t)));
+    label('truth', x0 + s / 2, y0 + s + 13, { font: font(11, 600), align: 'center' }); label('fused', x0 + s * 1.5 + 26, y0 + s + 13, { font: font(11, 600), align: 'center' });
+    const lx = x0 + 2 * s + 60;
+    if (!mobile || true) { const bw = mobile ? 120 : 180, by = mobile ? y0 + s + 34 : y0 + 30, bx = mobile ? x0 : lx;
+      for (let i = 0; i < 60; i++) { ctx.fillStyle = smCol(smLo + (smHi - smLo) * i / 59); ctx.fillRect(bx + i * bw / 60, by, bw / 60 + 0.5, 10); }
+      label('drier', bx, by + 22, { font: font(10.5), color: FAINT }); label('wetter', bx + bw, by + 22, { font: font(10.5), color: FAINT, align: 'right' });
+      if (!mobile) { label(`fused vs. truth: RMSE ${fusedRMSE.toFixed(3)} m³/m³`, lx, y0 + 80, { font: font(12.5, 700), color: TEAL });
+        label('each day uses all three sensors, even on days', lx, y0 + 102, { font: font(11.5) }); label('when none of them actually flew over', lx, y0 + 118, { font: font(11.5) }); } }
+  }
+
+  // ---------- loop ----------
+  let tl = 0, playing = !reduce, last = 0, cur = -1;
+  const stageOf = t => { for (let i = 3; i >= 0; i--) if (t >= START[i]) return [i, Math.min(t - START[i], DUR[i])]; return [0, 0]; };
+  function draw() {
+    if (!W) return; ctx.clearRect(0, 0, L.LW, L.LH);
+    const [st, tt] = stageOf(tl), dayF = st === 0 ? tt / (DUR[0] * 0.92) * T + 1 : T + 0.99, day = Math.min(T, Math.floor(dayF)), frac = dayF - Math.floor(dayF);
+    drawScene(L.scene, st === 0 ? day : (st === 3 ? Math.min(T, Math.floor(tt / (DUR[3] * 0.85) * T) + 1) : T), st === 0 ? frac : 0.5);
+    drawTable(L.tab, st, tt, day); drawLow(L.low, st, tt, day);
+    if (st !== cur) { cur = st; txt.innerHTML = TEXT[st]; document.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.stage === st))); }
+    document.getElementById('rObs').textContent = (obsFrac * 100).toFixed(0) + '%';
+    document.getElementById('rErr').textContent = st >= 2 ? (errs[st === 2 ? Math.min(snaps.length - 1, Math.floor(tt / (DUR[2] * 0.85) * snaps.length)) : snaps.length - 1] * 100).toFixed(1) + '%' : '–';
+    document.getElementById('rMaps').textContent = st === 3 ? `${Math.min(T, Math.floor(tt / (DUR[3] * 0.7) * T) + 1)} of ${T}` : `${new Set([...SENS[0].days, ...SENS[1].days]).size} of ${T} (radar only)`;
+  }
+  function frame(now) { const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; if (playing) { tl += dt; if (tl > LOOP) tl = 0; } draw(); requestAnimationFrame(frame); }
+  const pb = document.getElementById('mplay');
+  const setLabel = () => { pb.textContent = playing ? 'Pause' : 'Play'; pb.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation'); };
+  pb.addEventListener('click', () => { playing = !playing; setLabel(); });
+  document.querySelectorAll('[data-stage]').forEach(b => b.addEventListener('click', () => { const k = +b.dataset.stage; tl = reduce || !playing ? START[k] + DUR[k] - 0.01 : START[k]; draw(); }));
+  if (reduce) tl = START[3] + DUR[3] - 0.01;
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting && playing) { playing = false; cv.dataset.auto = '1'; setLabel(); }
+    else if (en.isIntersecting && cv.dataset.auto) { delete cv.dataset.auto; playing = true; setLabel(); }
+  }), { threshold: 0.15 }).observe(cv);
+  window.addEventListener('resize', resize);
+  resize(); setLabel(); requestAnimationFrame(frame);
+}
+</script>
+
+</body>
+</html>
