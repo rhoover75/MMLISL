@@ -225,32 +225,12 @@
       <div class="section-head">
         <span class="kicker">Research thrust</span>
         <h2>Networks and security analytics</h2>
-        <p>Modeling covert and hierarchical networks and finding significant events in video, grown out of our NSF traineeship and REU programs.</p>
+        <p>Learning the hierarchy of social networks and finding significant events in surveillance video, grown out of our NSF research traineeship.</p>
       </div>
 
       <div class="project-grid">
 
-        <article class="project-card" id="p-covnet" data-p="covnet">
-          <div class="project-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="16" cy="14" r="4"/>
-              <circle cx="34" cy="10" r="4"/>
-              <circle cx="12" cy="32" r="4"/>
-              <circle cx="30" cy="30" r="4"/>
-              <circle cx="20" cy="46" r="4"/>
-              <path d="M18 17 31 12M17 17 15 28M31 13 31 26M15 35 20 43M28 33 22 44"/>
-              <circle cx="46" cy="40" r="10"/>
-              <path d="M53 47 60 54"/>
-            </svg>
-          </div>
-          <div>
-            <h3>Modeling, Understanding, and Thwarting Covert Networks</h3>
-            <p class="card-meta" data-meta></p>
-            <p>Integrating disparate multimodal data to build accurate models of covert networks commonly found in illicit markets — trafficking, counterfeit goods, critical minerals, and more.</p>
-          </div>
-        </article>
-
-        <article class="project-card linked" id="p-tsgcn" data-p="tsgcn">
+<article class="project-card linked" id="p-tsgcn" data-p="tsgcn">
           <div class="project-icon" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="32" cy="10" r="4"/>
@@ -272,7 +252,7 @@
           </div>
         </article>
 
-        <article class="project-card" id="p-video" data-p="video">
+        <article class="project-card linked" id="p-video" data-p="video">
           <div class="project-icon" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="6" y="18" width="30" height="22" rx="3"/>
@@ -283,7 +263,8 @@
           <div>
             <h3>Covert Video Analytics using Deep Learning &amp; Semantic Reasoning</h3>
             <p class="card-meta" data-meta></p>
-            <p>Video surveillance systems enable investigators to identify the time, place, and context of significant events, but current methods to sort through the video are labor‑intensive and time‑consuming. Automating the extraction of significant events lets investigators spend more time on other critical tasks, and provides a mechanism to notify investigators while significant events are occurring so they can deploy rapid‑response teams before it's too late to resolve the incident. Video from security cameras is often low‑quality because of poor lighting or obstructions in the scene; we explore a variety of techniques to automatically identify significant motion and enable investigators to efficiently interact with the data. We found that multiple object‑tracking solutions can rapidly identify motion with few false negatives — techniques that can be combined into a distributed system to efficiently present investigators with the information they need in a digestible form.</p>
+            <p>Covert cameras record around the clock, and investigators have no practical way to watch it all. With the South Dakota Division of Criminal Investigation, this project built a system that flags activity in real time, logs a time stamp and thumbnail for each event, and sends the officer in charge a report, so agents review a handful of moments instead of entire days of video.</p>
+            <a class="project-link card-link" href="projects/covert-video.html">More information on this project can be found here</a>
           </div>
         </article>
 
@@ -325,9 +306,8 @@
     { id: 'soil',     short: 'Soil moisture retrieval',       tags: ['NASA'],                      sp: 'nasa',  status: 'active',    lane: 'dyn',   col: 3, row: 0, parents: ['ttf'] },
     { id: 'tsindy',   short: 'Tensor SINDy',                  tags: ['NSF CMMI #2617275'],         sp: 'nsf',   status: 'active',    lane: 'dyn',   col: 1, row: 1, parents: ['msl'] },
     { id: 'graph',    short: 'Multilinear forecasting (L-TAR)', tags: ['NSWC Dahlgren', 'NSF NRT', 'NSF #2007367'], mapTags: ['NSWC Dahlgren', 'NSF NRT'], sp: 'nswc',  status: 'completed', lane: 'dyn',   col: 1, row: 0, parents: ['msl'] },
-    { id: 'covnet',   short: 'Covert networks',               tags: ['NSF NRT', 'NSF REU'],        sp: 'nsf',   status: 'active',    lane: 'net',   col: 0, row: 0, parents: [] },
-    { id: 'tsgcn',    short: 'TSGCN',                         tags: ['NSWC Dahlgren', 'NSF NRT', 'NSF #2007367'], mapTags: ['NSWC Dahlgren', 'NSF NRT'], sp: 'nswc',  status: 'completed', lane: 'net',   col: 2, row: 0, parents: ['graph', 'covnet'] },
-    { id: 'video',    short: 'Covert video analytics',        tags: ['NSF NRT'],                   sp: 'nsf',   status: 'completed', lane: 'net',   col: 1, row: 1, parents: ['covnet'] }
+    { id: 'tsgcn',    short: 'TSGCN',                         tags: ['NSWC Dahlgren', 'NSF NRT', 'NSF #2007367'], mapTags: ['NSWC Dahlgren', 'NSF NRT'], sp: 'nswc',  status: 'completed', lane: 'net',   col: 2, row: 0, parents: ['graph'] },
+    { id: 'video',    short: 'Covert video analytics',        tags: ['NSF NRT', 'SD DCI'],         sp: 'nsf',   status: 'completed', lane: 'net',   col: 0, row: 0, parents: [] }
   ];
   const byId = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
   const kids = id => PROJECTS.filter(p => p.parents.includes(id)).map(p => p.id);
