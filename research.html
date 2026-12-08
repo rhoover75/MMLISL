@@ -327,10 +327,10 @@
 
   // ---- map ----
   const svg = document.getElementById('lineage'), NS = 'http://www.w3.org/2000/svg';
-  const LABW = 200, NW = 228, NH = 50, STEP = 262, ROWH = 66, LPAD = 18, VW = LABW + 3 * STEP + NW - STEP + STEP + 20;
+  const LABW = 6, LHEAD = 22, NW = 228, NH = 50, STEP = 254, ROWH = 66, LPAD = 14, VW = LABW + 3 * STEP + NW + 20;
   const colX = c => LABW + 10 + c * STEP;
   let y = 8; const laneY = {};
-  for (const L of LANES) { const rows = Math.max(1, ...PROJECTS.filter(p => p.lane === L.id).map(p => p.row + 1)); laneY[L.id] = { y, h: rows * ROWH - (ROWH - NH) + 2 * LPAD }; y += laneY[L.id].h + 10; }
+  for (const L of LANES) { const rows = Math.max(1, ...PROJECTS.filter(p => p.lane === L.id).map(p => p.row + 1)); laneY[L.id] = { y, h: rows * ROWH - (ROWH - NH) + 2 * LPAD + LHEAD }; y += laneY[L.id].h + 10; }
   const VH = y;
   const VWr = Math.max(...PROJECTS.map(p => colX(p.col) + NW)) + 24;
   svg.setAttribute('viewBox', `0 0 ${VWr} ${VH}`);
@@ -338,11 +338,11 @@
   const defs = mk('defs', {}); defs.innerHTML = '<marker id="linArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>';
   LANES.forEach((L, i) => { const ly = laneY[L.id];
     mk('rect', { x: 0, y: ly.y, width: VWr, height: ly.h, rx: 10, class: 'lin-lane' + (i % 2 ? ' alt' : '') });
-    L.name.forEach((t, j) => { const e = mk('text', { x: 16, y: ly.y + ly.h / 2 + (j - (L.name.length - 1) / 2) * 17, class: 'lin-lab' }); e.textContent = t; }); });
-  const pos = p => ({ x: colX(p.col), y: laneY[p.lane].y + LPAD + p.row * ROWH });
+    const e = mk('text', { x: 16, y: ly.y + 20, class: 'lin-lab' }); e.textContent = L.name.join(' ').replace(/\s+/g, ' '); });
+  const pos = p => ({ x: colX(p.col), y: laneY[p.lane].y + LHEAD + LPAD + p.row * ROWH });
   const edges = [];
   // per-source vertical "bus" offset so buses from different sources don't overlap
-  const busOff = {}; let bi = 0; PROJECTS.forEach(p => { if (kids(p.id).length) busOff[p.id] = 12 + 10 * (bi++ % 3); });
+  const busOff = {}; let bi = 0; PROJECTS.forEach(p => { if (kids(p.id).length) busOff[p.id] = 10 + 8 * (bi++ % 3); });
   for (const p of PROJECTS) for (const pid of p.parents) {
     const a = byId[pid], A = pos(a), B = pos(p), x1 = A.x + NW, y1 = A.y + NH / 2, y2 = B.y + NH / 2, x2 = B.x - 6;
     const bx = x1 + busOff[pid], r = Math.min(8, Math.abs(y2 - y1) / 2);
