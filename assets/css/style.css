@@ -693,3 +693,14 @@ footer.site-footer .wrap {
 }
 .two-col > * { min-width: 0; }
 @media (max-width: 640px) { .math-block { font-size: 1.02rem; padding: 10px 12px; } }
+
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 560px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.cmp-table th, .cmp-table td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp-table th { font-family: "Newsreader", serif; font-size: 1.02rem; color: var(--ink); background: var(--paper-2); }
+.cmp-table td { color: var(--ink-soft); }
+.cmp-table td:first-child { color: var(--ink); font-weight: 600; width: 24%; }
+.cmp-table tr:last-child td { border-bottom: none; }
+.pillars.two, .stat-row.two { grid-template-columns: 1fr 1fr; }
+.pillars > *, .stat-row > * { min-width: 0; }
+@media (max-width: 860px) { .pillars.two { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .stat-row.two { grid-template-columns: 1fr; } }

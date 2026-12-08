@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temporal Domain Generalization and Adaptive Surrogates for Dynamic Systems and Control — Randy C. Hoover</title>
+<meta name="description" content="MMLIS-L research within SD-ARMOR: KOMET and SLATE (ICMLA 2026) learn how a model's parameters drift over time, so surrogate models and the industrial control laws built on them can be updated as equipment wears, without taking the plant offline.">
+<link rel="icon" href="../assets/img/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=7">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><img src="../assets/img/mmlis-logo.png" alt="MMLIS Lab" class="brand-mark"> <small>Randy&nbsp;C.&nbsp;Hoover</small></a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../research.html" class="active">Research</a></li>
+        <li><a href="../people.html">People</a></li>
+        <li><a href="../publications.html">Publications</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="padding: 36px 0 52px;">
+  <svg class="hero-lines" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 5 Q220 -2 460 4 T980 1 T1260 6" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 10.5 Q230 5 470 10 T990 6.5 T1260 11" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+    <path d="M-40 16 Q240 10 480 15 T1000 12 T1260 17" fill="none" stroke="#a67c2e" stroke-width="1.3"/>
+    <path d="M-40 21.5 Q250 15 490 21 T1010 17 T1260 22" fill="none" stroke="#1f6f6b" stroke-width="1.3"/>
+  </svg>
+  <div class="wrap" style="grid-template-columns: 1fr; grid-template-areas: none;">
+    <div>
+      <a class="crumb" href="../research.html">All research</a><br>
+      <span class="hero-eyebrow">Research project · SD&#8209;ARMOR</span>
+      <h1 style="max-width: 34ch;">Temporal Domain Generalization and Adaptive Surrogates for Dynamic Systems and Control</h1>
+      <p class="role" style="max-width: 64ch;">Equipment wears out, materials fatigue and temperatures swing, but the models we build of a plant usually stay frozen at the day they were trained. We learn <em>how a model's parameters drift over time</em>, so surrogates and the control laws built on them can keep up with the plant, without shutting it down to collect new data.</p>
+      <div class="sponsor-strip">
+        <div><span class="tagline">Part of</span><strong><a href="https://sdarmor.org" target="_blank" rel="noopener">SD&#8209;ARMOR</a></strong><br>Resilient operational technology · AI/ML digital core</div>
+        <div><span class="tagline">Team</span><strong>Jacob C. James (Ph.D. student) · Randy C. Hoover</strong><br>Paul May · Kyle Caudle (Mathematics)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <!-- ===== Problem ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">The problem</span>
+        <h2>The plant changes. The model doesn't.</h2>
+        <p class="lede">A digital surrogate of an industrial process is trained on data from one moment in time. As pumps and actuators wear, the real plant drifts away from that snapshot, but the controller keeps acting as if the plant were the same. Machine learning calls this <em>temporal domain drift</em>.</p>
+      </div>
+      <div class="compare">
+        <div class="then">
+          <h3>The usual fix</h3>
+          <ol>
+            <li>Notice that control performance has slipped.</li>
+            <li>Take the plant offline to run identification experiments.</li>
+            <li>Retrain the surrogate and redesign the control law.</li>
+            <li>Bring the plant back up, and wait for it to drift again.</li>
+          </ol>
+        </div>
+        <div class="now">
+          <h3>Our approach</h3>
+          <ol>
+            <li>Treat the sequence of model parameters as a dynamical system in its own right.</li>
+            <li>Learn the law that governs how those parameters drift, from data the plant already produces.</li>
+            <li>Forecast the surrogate forward and update the control law ahead of time.</li>
+            <li>Keep the plant online the whole time.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Animation ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">See it happen</span>
+        <h2>A pump wears out. Which controller notices?</h2>
+        <p>A model-based controller holds a tank at its setpoint using a surrogate of the pump. Over thousands of operating hours the pump loses efficiency, with seasonal temperature swings on top. Switch between a <strong>frozen</strong> surrogate and an <strong>adaptive</strong> one that learns the drift from routine operating data.</p>
+      </div>
+
+      <div class="figure-card">
+        <div class="controls" role="group" aria-label="Surrogate used by the controller">
+          <button class="chip" data-mode="frozen" aria-pressed="true">Frozen surrogate</button>
+          <button class="chip" data-mode="adaptive" aria-pressed="false">Adaptive surrogate</button>
+          <button class="chip ghost" id="aplay" aria-label="Pause animation">Pause</button>
+        </div>
+        <canvas id="drift" aria-label="Animation: a tank and pump loop with a wearing pump; plots compare tank level under frozen and adaptive surrogates, and the pump efficiency the surrogates believe versus the true value"></canvas>
+        <div class="readouts">
+          <div><b id="rHealth">100%</b>true pump efficiency</div>
+          <div><b id="rFz">0%</b>frozen surrogate error</div>
+          <div><b id="rAd">0%</b>adaptive surrogate error</div>
+          <div><b id="rDown">0 h</b>plant downtime for retraining</div>
+        </div>
+        <p class="fig-caption">Conceptual illustration with a simulated tank-and-pump loop. The adaptive surrogate is a simple trend-plus-seasonal least-squares fit to noisy operating data, in the spirit of KOMET's detrend + Fourier strategy, with ±2σ prediction bands from that fit. The papers apply the same idea to the parameters of neural-network models.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Two papers ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Two papers, one problem</span>
+        <h2>KOMET and SLATE: two angles on drifting parameters</h2>
+        <p>Both papers (ICMLA 2026) start from the same insight: when data drift smoothly over time, the trained parameters of a model trace a smooth, low-dimensional path. They differ in how they model that path.</p>
+      </div>
+      <div class="pillars two">
+        <div class="pillar">
+          <span class="tagline">KOMET · Koopman forecasting</span>
+          <h3>Learn the law, then roll it forward</h3>
+          <p>Treats the sequence of trained parameter vectors as the trajectory of a nonlinear dynamical system and identifies a linear Koopman operator for it with Extended Dynamic Mode Decomposition, using a Fourier-augmented dictionary for periodic drift. Once fitted, it predicts future parameters autonomously, with <strong>no retraining and no future labeled data</strong>. The fitted spectral radius gives an interpretable summary of how the drift behaves.</p>
+          <div class="stat-row two" style="margin-top: 16px;">
+            <div class="stat"><b>0.956–1.000</b><span class="label">mean accuracy, 100 held-out steps</span><p>Across eight datasets, including rotating MNIST and FashionMNIST.</p></div>
+            <div class="stat"><b>0 / 100</b><span class="label">steps below 90% accuracy</span><p>On every dataset. Frozen weights fall to 0.33–0.61.</p></div>
+          </div>
+        </div>
+        <div class="pillar">
+          <span class="tagline">SLATE · smooth trajectory estimation</span>
+          <h3>Fit the whole path at once</h3>
+          <p>Writes the parameter trajectory as θ<sub>t</sub> = A Θ b<sub>t</sub>: a learned low-dimensional subspace A of drift directions, latent knots Θ and a smooth cubic B-spline basis, with an AR(1) prior enforcing smoothness. Once A is learned it can be <strong>frozen</strong>, and adapting to new conditions means refitting only Θ, at a cost independent of network size.</p>
+          <div class="stat-row two" style="margin-top: 16px;">
+            <div class="stat"><b>&gt;99%</b><span class="label">frozen-A accuracy, 4 of 5 benchmarks</span><p>Meets or beats per-step retraining on all five; ≥50% of the drift cycle is enough to learn A.</p></div>
+            <div class="stat"><b>N = 10</b><span class="label">samples per step to hit the noise floor</span><p>On drifting regression, where per-step retraining stays ~2× above it even at N = 500.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll" style="margin-top: 22px;">
+        <table class="cmp-table">
+          <thead><tr><th></th><th>KOMET</th><th>SLATE</th></tr></thead>
+          <tbody>
+            <tr><td>Question it answers</td><td>Given the history, what will the parameters be next?</td><td>What smooth path best explains all the domains seen so far?</td></tr>
+            <tr><td>Core tool</td><td>Koopman operator via EDMD</td><td>Low-rank B-spline trajectory with an AR(1) prior</td></tr>
+            <tr><td>Adapting to new conditions</td><td>Autonomous rollout: one matrix–vector product per step</td><td>Freeze A, refit only the latent knots Θ</td></tr>
+            <tr><td>Strongest when</td><td>Drift has periodic structure (and trends, with detrending)</td><td>Data per step are scarce; drift is low-dimensional, periodic or not</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Next ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Where it's going</span>
+        <h2>From classifiers to plants and controllers</h2>
+        <p>The next phase carries these ideas from machine-learning benchmarks to dynamic systems and control.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><span class="tagline">Adaptive surrogates</span><h3>Digital twins that age with the plant</h3><p>Surrogate and digital-twin models whose parameters follow material fatigue, actuator wear and temperature variation, instead of staying frozen at commissioning.</p></div>
+        <div class="pillar"><span class="tagline">Control</span><h3>Predictive gain scheduling</h3><p>Rather than repeatedly re-solving for a feedback gain as the plant drifts, forecast the gain trajectory itself and update the industrial control system with no online redesign or shutdown.</p></div>
+        <div class="pillar"><span class="tagline">Uncertainty</span><h3>Knowing when to trust the forecast</h3><p>Uncertainty quantification for both frameworks: bounds on how far a Koopman rollout can be trusted, and Bayesian uncertainty beyond SLATE's current MAP estimate.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Publications ===== -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Publications</span>
+        <h2>Papers from this project</h2>
+      </div>
+      <ul class="pub-list">
+        <li>R. C. Hoover, J. James, P. May and K. Caudle, &ldquo;Koopman Operator Identification of Model Parameter Trajectories for Temporal Domain Generalization (KOMET),&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2026.</li>
+        <li>J. C. James, P. May, R. C. Hoover and K. Caudle, &ldquo;Smooth Latent Adaptive Trajectory Estimator (SLATE),&rdquo; <span class="venue">IEEE International Conference on Machine Learning and Applications (ICMLA)</span>, 2026.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>Dr. Randy C. Hoover · Department of Electrical Engineering &amp; Computer Science · South Dakota Mines</div>
+    <div><a href="mailto:Randy.Hoover@sdsmt.edu">Randy.Hoover@sdsmt.edu</a></div>
+  </div>
+</footer>
+
+<script>
+/* Wearing pump, frozen vs adaptive surrogate. Plant, controller and the least-squares surrogate fit run live. */
+{
+  const cv = document.getElementById('drift'), ctx = cv.getContext('2d');
+  const INK = '#1b2320', SOFT = '#5b6960', FAINT = '#8b968f', LINE = '#dbe0da', TEAL = '#1f6f6b', OCHRE = '#a67c2e', GREY = '#8b968f', RUST = '#b5523b', WATER = '#5f9bb0';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LOOP = 42, HOLD = 3;              // seconds per run, pause at the end
+  const K = 1, C = 0.6, AREA = 0.35, KP = 1.4, SUB = 40;
+  const etaTrue = s => (1 - 0.43 * Math.pow(s, 1.25)) * (1 + 0.05 * Math.sin(2 * Math.PI * 3 * s));
+  const spAt = s => (Math.floor(s * 10) % 2 ? 0.7 : 0.55);
+
+  // tiny seeded noise
+  let sd = 11; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += rn(); return (u - 3) / 1.0; };
+
+  // state
+  let S;
+  function reset() {
+    sd = 11;
+    S = { s: 0, hF: 0.55, hA: 0.55, histF: [], histA: [], histSp: [], obs: [], fit: null, lastFit: -1, done: false, holdT: 0 };
+  }
+  // least squares fit of eta(s) with basis [1, s, sin, cos] + prediction variance
+  const W3 = 2 * Math.PI * 3;
+  const phi = s => [1, s, Math.sin(W3 * s), Math.cos(W3 * s)];
+  function inv4(M) { const n = 4, A = M.map((r, i) => [...r, ...[0, 1, 2, 3].map(j => +(i === j))]);
+    for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]];
+      const d = A[c][c] || 1e-12; for (let j = 0; j < 2 * n; j++) A[c][j] /= d;
+      for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c]; for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[c][j]; } }
+    return A.map(r => r.slice(n)); }
+  function refit() {
+    const o = S.obs; if (o.length < 12) { S.fit = null; return; }
+    const G = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], b = [0, 0, 0, 0];
+    for (const { s, y } of o) { const f = phi(s); for (let i = 0; i < 4; i++) { b[i] += f[i] * y; for (let j = 0; j < 4; j++) G[i][j] += f[i] * f[j]; } }
+    for (let i = 0; i < 4; i++) G[i][i] += 1e-6;
+    const Gi = inv4(G), w = Gi.map(r => r.reduce((a, v, j) => a + v * b[j], 0));
+    let rss = 0; for (const { s, y } of o) { const f = phi(s); const e = y - f.reduce((a, v, i) => a + v * w[i], 0); rss += e * e; }
+    S.fit = { w, Gi, s2: rss / Math.max(1, o.length - 4) };
+  }
+  const fitAt = s => S.fit ? phi(s).reduce((a, v, i) => a + v * S.fit.w[i], 0) : 1;
+  const fitSd = s => { if (!S.fit) return 0; const f = phi(s); let q = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) q += f[i] * S.fit.Gi[i][j] * f[j]; return Math.sqrt(S.fit.s2 * (1 + q)); };
+
+  // controller and plant
+  const ctrl = (h, sp, gHat) => Math.max(0, Math.min(1, (C * Math.sqrt(sp) + KP * (sp - h)) / (K * gHat)));
+  function stepSim(ds) {
+    const n = SUB, dt = ds / n;
+    for (let i = 0; i < n; i++) {
+      const s = S.s + dt, eta = etaTrue(s), sp = spAt(s);
+      const gA = S.fit ? fitAt(s) : 1;
+      const uF = ctrl(S.hF, sp, 1), uA = ctrl(S.hA, sp, gA);
+      // fast tank dynamics (time-scaled so each run spans many tank time constants)
+      const tau = 60 * dt;
+      S.hF += tau * (K * eta * uF - C * Math.sqrt(Math.max(0, S.hF))) / AREA;
+      S.hA += tau * (K * eta * uA - C * Math.sqrt(Math.max(0, S.hA))) / AREA;
+      S.hF = Math.max(0, Math.min(1, S.hF)); S.hA = Math.max(0, Math.min(1, S.hA));
+      S.s = s;
+    }
+    // record + operating-data observation of pump efficiency (flow meter / command), noisy
+    S.histF.push([S.s, S.hF]); S.histA.push([S.s, S.hA]); S.histSp.push([S.s, spAt(S.s)]);
+    if (S.histF.length > 1200) { S.histF.shift(); S.histA.shift(); S.histSp.shift(); }
+    if (S.obs.length === 0 || S.s - S.obs[S.obs.length - 1].s > 0.004) S.obs.push({ s: S.s, y: etaTrue(S.s) + 0.012 * gauss() });
+    if (S.s - S.lastFit > 0.01) { refit(); S.lastFit = S.s; }
+  }
+
+  // layout
+  let W = 0, L, mobile = false, sc = 1;
+  function layout() {
+    mobile = W < 700;
+    L = mobile
+      ? { LW: 420, LH: 900, plant: { x: 0, y: 0, w: 420, h: 300 }, lvl: { x: 0, y: 318, w: 420, h: 250 }, par: { x: 0, y: 590, w: 420, h: 300 } }
+      : { LW: 1000, LH: 560, plant: { x: 0, y: 0, w: 470, h: 300 }, lvl: { x: 0, y: 318, w: 470, h: 236 }, par: { x: 500, y: 0, w: 500, h: 554 } };
+  }
+  function resize() { const dpr = window.devicePixelRatio || 1; W = cv.clientWidth; layout(); sc = W / L.LW;
+    cv.style.height = (L.LH * sc) + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(L.LH * sc * dpr); ctx.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0); draw(); }
+  const font = (px, w = 500) => `${w} ${mobile ? px * 1.08 : px}px "Public Sans", sans-serif`;
+  function label(t, x, y, o = {}) { ctx.font = o.font || font(12); ctx.fillStyle = o.color || SOFT; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'middle'; ctx.fillText(t, x, y); }
+  function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  const mixc = (a, b, f) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const A = h(a), B = h(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * f)).join(',')})`; };
+
+  let mode = 'frozen', spin = 0, flowPh = 0;
+  function drawPlant(R) {
+    const s = S.s, eta = etaTrue(s), wear = Math.min(1, (1 - eta) / 0.45);
+    const h = mode === 'frozen' ? S.hF : S.hA, sp = spAt(s), u = ctrl(h, sp, mode === 'frozen' ? 1 : (S.fit ? fitAt(s) : 1)), q = K * eta * u;
+    ctx.fillStyle = '#fff'; rrect(R.x + 0.5, R.y + 0.5, R.w - 1, R.h - 1, 10); ctx.fill(); ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.stroke();
+    const tx = R.x + R.w * 0.6, ty = R.y + 52, tw = R.w * 0.22, th = R.h - 100;
+    const px = R.x + R.w * 0.26, py = R.y + R.h - 64, pr = 26;
+    // pipes
+    ctx.strokeStyle = '#c3ccc4'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(R.x + 24, py); ctx.lineTo(px - pr, py); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px + pr, py); ctx.lineTo(px + pr + 20, py); ctx.lineTo(px + pr + 20, ty - 18); ctx.lineTo(tx + tw * 0.3, ty - 18); ctx.lineTo(tx + tw * 0.3, ty + 4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx + tw, ty + th - 14); ctx.lineTo(R.x + R.w - 24, ty + th - 14); ctx.stroke();
+    // flow dots
+    flowPh += q * 0.06; ctx.fillStyle = WATER;
+    const path = [[px + pr, py], [px + pr + 20, py], [px + pr + 20, ty - 18], [tx + tw * 0.3, ty - 18], [tx + tw * 0.3, ty + 4]];
+    const segL = []; let tot = 0; for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segL.push(d); tot += d; }
+    for (let k = 0; k < 9; k++) { let d = ((flowPh * 40 + k * tot / 9) % tot); for (let i = 0; i < segL.length; i++) { if (d <= segL[i]) { const f = d / segL[i]; ctx.beginPath(); ctx.arc(path[i][0] + f * (path[i + 1][0] - path[i][0]), path[i][1] + f * (path[i + 1][1] - path[i][1]), 2.4, 0, 7); ctx.fill(); break; } d -= segL[i]; } }
+    // tank
+    ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.fillStyle = '#f6f7f5'; ctx.fillRect(tx, ty, tw, th);
+    const lvY = ty + th * (1 - h); ctx.fillStyle = 'rgba(95,155,176,0.55)'; ctx.fillRect(tx, lvY, tw, ty + th - lvY);
+    ctx.strokeRect(tx, ty, tw, th);
+    const spY = ty + th * (1 - sp); ctx.setLineDash([5, 4]); ctx.strokeStyle = OCHRE; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(tx - 8, spY); ctx.lineTo(tx + tw + 8, spY); ctx.stroke(); ctx.setLineDash([]);
+    label('setpoint', tx + tw + 12, spY, { font: font(11, 600), color: OCHRE });
+    label('tank level', tx + tw / 2, ty + th + 16, { font: font(11), align: 'center' });
+    // valve on outlet
+    const vx = tx + tw + (R.x + R.w - 24 - tx - tw) * 0.5, vy = ty + th - 14;
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(vx - 8, vy - 7); ctx.lineTo(vx + 8, vy + 7); ctx.lineTo(vx + 8, vy - 7); ctx.lineTo(vx - 8, vy + 7); ctx.closePath(); ctx.fill();
+    // pump (wear: rust tint + jitter)
+    const jit = wear > 0.4 ? (Math.random() - 0.5) * 2.2 * wear : 0;
+    spin += q * 0.5;
+    ctx.save(); ctx.translate(px + jit, py);
+    ctx.fillStyle = mixc('#3d4c47', '#b5523b', wear * 0.85); ctx.beginPath(); ctx.arc(0, 0, pr, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.4; ctx.rotate(spin);
+    for (let i = 0; i < 5; i++) { ctx.rotate(Math.PI * 2 / 5); ctx.beginPath(); ctx.moveTo(4, 0); ctx.quadraticCurveTo(12, 6, pr - 6, 2); ctx.stroke(); }
+    ctx.restore();
+    label('pump', px, py + pr + 14, { font: font(11), align: 'center' });
+    // health bar
+    const hbx = px - 40, hby = py - pr - 30; ctx.fillStyle = '#eef0ec'; ctx.fillRect(hbx, hby, 80, 7); ctx.fillStyle = mixc('#1f6f6b', '#b5523b', wear); ctx.fillRect(hbx, hby, 80 * eta, 7);
+    label(`efficiency ${(eta * 100).toFixed(0)}%`, px, hby - 9, { font: font(10.5, 600), color: wear > 0.5 ? RUST : SOFT, align: 'center' });
+    // controller box
+    const cx = R.x + 16, cy = R.y + 14, cw = R.w * 0.36, ch = 56;
+    ctx.fillStyle = mode === 'frozen' ? '#f3f4f2' : '#e3efed'; rrect(cx, cy, cw, ch, 8); ctx.fill(); ctx.strokeStyle = mode === 'frozen' ? '#c3ccc4' : TEAL; ctx.lineWidth = 1.4; ctx.stroke();
+    label('ICS controller', cx + 10, cy + 15, { font: font(11.5, 700), color: INK });
+    label(mode === 'frozen' ? 'surrogate: frozen at day 0' : 'surrogate: adaptive', cx + 10, cy + 33, { font: font(10.5, 600), color: mode === 'frozen' ? GREY : TEAL });
+    label(`thinks pump is ${((mode === 'frozen' ? 1 : (S.fit ? fitAt(s) : 1)) * 100).toFixed(0)}%`, cx + 10, cy + 47, { font: font(10.5), color: SOFT });
+    // signal lines
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = FAINT; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx + cw, cy + ch / 2); ctx.lineTo(tx + tw / 2, cy + ch / 2); ctx.lineTo(tx + tw / 2, ty - 26); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + cw * 0.5, cy + ch); ctx.lineTo(cx + cw * 0.5, py - pr - 42); ctx.lineTo(px, py - pr - 42); ctx.stroke(); ctx.setLineDash([]);
+    // online badge
+    ctx.fillStyle = '#2f8a4e'; ctx.beginPath(); ctx.arc(R.x + R.w - 92, R.y + 22, 4.5, 0, 7); ctx.fill();
+    label('plant online', R.x + R.w - 82, R.y + 22, { font: font(11, 600), color: '#2f6b3f' });
+  }
+
+  function axes(R, pad, x0v, x1v, y0v, y1v, yt, ylab, xlab) {
+    const X = v => R.x + pad.l + (v - x0v) / (x1v - x0v) * (R.w - pad.l - pad.r), Y = v => R.y + R.h - pad.b - (v - y0v) / (y1v - y0v) * (R.h - pad.t - pad.b);
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    yt.forEach(v => { ctx.beginPath(); ctx.moveTo(X(x0v), Y(v)); ctx.lineTo(X(x1v), Y(v)); ctx.stroke(); label(v.toFixed(v >= 0.95 && v <= 1.05 && yt.length && yt[0] < 0.3 ? 0 : 1) + (v === yt[yt.length - 1] && ylab.unit ? ylab.unit : ''), X(x0v) - 6, Y(v), { font: font(10), color: FAINT, align: 'right' }); });
+    label(ylab.t, R.x, R.y + 8, { font: font(12, 700), color: INK });
+    label(xlab, X(x1v), Y(y0v) + 14, { font: font(10), color: FAINT, align: 'right' });
+    return { X, Y };
+  }
+  function line(pts, X, Y, col, w, dash) { if (pts.length < 2) return; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(X(a), Y(b)) : ctx.moveTo(X(a), Y(b))); ctx.stroke(); ctx.setLineDash([]); }
+
+  function drawLevel(R) {
+    const { X, Y } = axes(R, { l: 34, r: 10, t: 26, b: 22 }, 0, 1, 0.3, 0.9, [0.4, 0.6, 0.8], { t: 'Tank level vs. setpoint' }, 'operating time →');
+    line(S.histSp, X, Y, OCHRE, 1.4, [5, 4]);
+    line(S.histF, X, Y, mode === 'frozen' ? INK : GREY, mode === 'frozen' ? 2.2 : 1.4);
+    line(S.histA, X, Y, mode === 'adaptive' ? TEAL : 'rgba(31,111,107,0.45)', mode === 'adaptive' ? 2.2 : 1.4);
+    const ly = R.y + R.h - 6, lx = R.x + 36;
+    [[OCHRE, 'setpoint', true], [mode === 'frozen' ? INK : GREY, 'frozen'], [TEAL, 'adaptive']].reduce((x, [c, t, d]) => {
+      ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(d ? [4, 3] : []); ctx.beginPath(); ctx.moveTo(x, ly - 4); ctx.lineTo(x + 16, ly - 4); ctx.stroke(); ctx.setLineDash([]);
+      label(t, x + 20, ly - 4, { font: font(10.5) }); ctx.font = font(10.5); return x + 34 + ctx.measureText(t).width; }, lx);
+  }
+
+  function drawParam(R) {
+    const { X, Y } = axes(R, { l: 40, r: 14, t: 30, b: 26 }, 0, 1, 0.48, 1.1, [0.6, 0.8, 1.0], { t: 'Pump efficiency: what the surrogates believe' }, 'operating time →');
+    const now = S.s;
+    // frozen
+    line([[0, 1], [1, 1]], X, Y, GREY, 1.6, [6, 5]);
+    label('frozen surrogate (stuck at day 0)', X(0.98), Y(1) - 10, { font: font(11, 600), color: GREY, align: 'right' });
+    // observations
+    ctx.fillStyle = 'rgba(166,124,46,0.35)'; for (const o of S.obs) { ctx.beginPath(); ctx.arc(X(o.s), Y(o.y), 1.6, 0, 7); ctx.fill(); }
+    // true
+    const tr = []; for (let s = 0; s <= now; s += 0.004) tr.push([s, etaTrue(s)]); tr.push([now, etaTrue(now)]);
+    line(tr, X, Y, OCHRE, 2.2);
+    // adaptive fit + forecast band
+    if (S.fit) {
+      const H = 0.22, top = [], bot = [], fc = [], past = [];
+      for (let s = 0; s <= now; s += 0.006) past.push([s, fitAt(s)]);
+      for (let s = now; s <= Math.min(1.0, now + H) + 1e-9; s += 0.006) { const m = fitAt(s), d = 2 * fitSd(s) * (1 + 2.2 * (s - now)); fc.push([s, m]); top.push([s, m + d]); bot.push([s, m - d]); }
+      ctx.fillStyle = 'rgba(31,111,107,0.14)'; ctx.beginPath(); top.forEach(([a, b], i) => i ? ctx.lineTo(X(a), Y(b)) : ctx.moveTo(X(a), Y(b))); bot.slice().reverse().forEach(([a, b]) => ctx.lineTo(X(a), Y(b))); ctx.closePath(); ctx.fill();
+      line(past, X, Y, TEAL, 1.8); line(fc, X, Y, TEAL, 2, [5, 4]);
+      if (fc.length > 2) { const [ex, ey] = fc[fc.length - 1]; label('forecast ± 2σ', X(ex) - 4, Y(ey) + (mobile ? 22 : 20), { font: font(10.5, 600), color: TEAL, align: 'right' }); }
+    } else label('learning from operating data…', X(0.02), Y(0.78), { font: font(11), color: TEAL });
+    // now line
+    ctx.strokeStyle = INK; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(now), Y(0.48)); ctx.lineTo(X(now), Y(1.1)); ctx.stroke(); ctx.setLineDash([]);
+    label('now', X(now), Y(1.1) - 8, { font: font(10.5, 600), color: INK, align: 'center' });
+    // legend
+    const lx = X(0.02), ly0 = Y(0.48) - 40;
+    [[OCHRE, 'true efficiency (measured, noisy)'], [TEAL, 'adaptive surrogate (fit + forecast)']].forEach(([c, t], i) => { const yy = ly0 + i * 18; ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(lx, yy); ctx.lineTo(lx + 16, yy); ctx.stroke(); label(t, lx + 22, yy, { font: font(10.5) }); });
+  }
+
+  function draw() {
+    if (!W || !S) return;
+    ctx.clearRect(0, 0, L.LW, L.LH);
+    drawPlant(L.plant); drawLevel(L.lvl); drawParam(L.par);
+    const eta = etaTrue(S.s), gA = S.fit ? fitAt(S.s) : 1;
+    document.getElementById('rHealth').textContent = (eta * 100).toFixed(0) + '%';
+    document.getElementById('rFz').textContent = (Math.abs(1 - eta) / eta * 100).toFixed(0) + '%';
+    document.getElementById('rAd').textContent = (Math.abs(gA - eta) / eta * 100).toFixed(1) + '%';
+  }
+
+  let playing = !reduce, last = 0;
+  function frame(now) {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    if (playing) {
+      if (S.s < 1) stepSim(Math.min(1 - S.s, dt / LOOP));
+      else { S.holdT += dt; if (S.holdT > HOLD) reset(); }
+    }
+    draw(); requestAnimationFrame(frame);
+  }
+  const pb = document.getElementById('aplay');
+  const setLabel = () => { pb.textContent = playing ? 'Pause' : 'Play'; pb.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation'); };
+  pb.addEventListener('click', () => { playing = !playing; setLabel(); });
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); }));
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting && playing) { playing = false; cv.dataset.auto = '1'; setLabel(); }
+    else if (en.isIntersecting && cv.dataset.auto) { delete cv.dataset.auto; playing = true; setLabel(); }
+  }), { threshold: 0.15 }).observe(cv);
+  window.addEventListener('resize', resize);
+  reset();
+  if (reduce) { while (S.s < 0.999) stepSim(0.002); }
+  resize(); setLabel(); requestAnimationFrame(frame);
+}
+</script>
+
+</body>
+</html>
